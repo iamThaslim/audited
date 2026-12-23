@@ -1,0 +1,839 @@
+{
+  "title": "Audit & Other Assurance Engagements",
+  "description": "Why audits exist, what an assurance engagement is, and how an audit differs from a review. Short, high-scoring theory for Section A and Section B.",
+  "number": 1,
+  "objectives": [
+    "**Describe** the objective and general principles of an external audit. *(SG A1a)*",
+    "**Explain** stewardship, agency and accountability, and why they create the need for an audit. *(SG A1b, A1c)*",
+    "**Define** an assurance engagement and **explain** its five elements. *(SG A1d, A1e)*",
+    "**Compare** reasonable and limited assurance, and audits with reviews. *(SG A1f, A1g)*",
+    "**Explain** reasonable assurance, materiality, professional judgement, professional scepticism and \"true and fair\". *(SG A1a, A1g)*",
+    "**Outline** the stages of the audit process and the two audit approaches. *(ST p.20–22)*"
+  ],
+  "sections": [
+    {
+      "id": "section-1",
+      "title": "1 · Why is an audit needed?",
+      "color": "blue",
+      "tag": "Concepts",
+      "blocks": [
+        {
+          "kind": "text",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "Companies are **owned** by shareholders but **run** by directors. Because the owners and the managers are different people, shareholders need someone **independent** to check that what the directors report is true. That someone is the external auditor."
+            }
+          ],
+          "sources": ["ST p.1, p.5; FN p.4"]
+        },
+        {
+          "kind": "diagram",
+          "title": "Owners, managers and the auditor",
+          "file": "ch01-owners-managers-auditor.svg",
+          "alt": "Shareholders own the company and appoint directors to run it. Directors account to shareholders through the financial statements. Shareholders appoint an independent auditor, who examines those financial statements and reports to the shareholders on whether they are true and fair.",
+          "height": 300
+        },
+        {
+          "kind": "grid",
+          "title": "Key concepts",
+          "body": [
+            {
+              "type": "table",
+              "header": [
+                "Card",
+                "Text",
+                "Example line"
+              ],
+              "rows": [
+                [
+                  "**Stewardship** (sage, home icon)",
+                  "Managing **another person's property**. Directors look after the company's assets, which the shareholders own.",
+                  "e.g. keeping proper accounting records, safeguarding assets, running sound controls"
+                ],
+                [
+                  "**Agency** (blue, handshake icon)",
+                  "An **agent** provides a service for a **principal**. Directors are agents; the company and its shareholders are the principals.",
+                  "e.g. a director has a fiduciary (trust) relationship with the company"
+                ],
+                [
+                  "**Accountability** (lavender, scales icon)",
+                  "One party is **answerable** to another and must justify its actions and decisions.",
+                  "e.g. directors report to shareholders through the directors' report & financial statements"
+                ]
+              ]
+            }
+          ],
+          "sources": [
+            "FN p.4; ST p.7–8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-2",
+      "title": "2 · External audit, internal audit & assurance services",
+      "color": "sage",
+      "tag": "Section A favourite",
+      "blocks": [
+        {
+          "kind": "text",
+          "title": "External audit vs internal audit",
+          "body": [
+            {
+              "type": "table",
+              "header": [
+                "",
+                "External audit",
+                "Internal audit"
+              ],
+              "rows": [
+                [
+                  "**Purpose**",
+                  "Express an **opinion** on whether the financial statements give a **true and fair view** (are prepared, in all material respects, under the framework, e.g. IFRS Accounting Standards) and comply with law",
+                  "**Add value** and improve operations: evaluate and improve risk management, control and governance"
+                ],
+                [
+                  "**Reports to**",
+                  "Shareholders (auditor's report)",
+                  "Management / audit committee"
+                ],
+                [
+                  "**Required by**",
+                  "Company law (statutory audit)",
+                  "Usually voluntary (some sectors & governance codes expect it)"
+                ],
+                [
+                  "**Who does it**",
+                  "Independent external firm",
+                  "Employees or an outsourced provider"
+                ],
+                [
+                  "**Focus**",
+                  "The financial statements",
+                  "Operations, controls and risks, both financial and non-financial"
+                ]
+              ]
+            }
+          ],
+          "sources": [
+            "FN p.3; ST p.2, p.5–6"
+          ]
+        },
+        {
+          "kind": "definition",
+          "title": "Internal auditing (IIA)",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "An independent, objective **assurance and consulting** activity designed to **add value** and improve an organisation's operations."
+            }
+          ],
+          "sources": [
+            "ST p.2 (quotes the IIA)"
+          ]
+        },
+        {
+          "kind": "definition",
+          "title": "Assurance services",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "**Independent** professional services that **improve the quality of information**, or its context, **for decision-makers**."
+            }
+          ],
+          "sources": [
+            "ST p.3; FN p.3"
+          ]
+        },
+        {
+          "kind": "grid",
+          "title": "Typical assurance services",
+          "body": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "**Audits & reviews of financial statements:** historical financial information",
+                "**Forecasts:** prospective information, e.g. cash flow forecasts",
+                "**ESG (environmental, social & governance) reporting:** environmental, social & ethics reports",
+                "**Value for money:** economy, efficiency, effectiveness",
+                "**Risk assessments:** including e-commerce",
+                "**Performance measures:** KPIs (key performance indicators) and targets",
+                "**Systems & controls:** reliability of systems",
+                "**Due diligence:** e.g. before an acquisition"
+              ]
+            }
+          ],
+          "sources": [
+            "FN p.3 (\"Typical Assurance Services\"); ST p.3–4"
+          ]
+        },
+        {
+          "kind": "focus",
+          "title": "Exam focus",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "Only **audits and reviews of historical financial information** are examinable in detail. The other services appear as MCQ options or as background in a scenario. For example, in Kamari Co, the directors ask the auditor to review financial forecasts and to provide internal audit services."
+            }
+          ],
+          "sources": [
+            "ST p.28 (\"Exam advice\"); KIT Q46–50 Kamari Co, p.20 (PDF 45); ER-MJ23 p.4–5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-3",
+      "title": "3 · The assurance engagement & its five elements",
+      "color": "lavender",
+      "tag": "5-mark question",
+      "blocks": [
+        {
+          "kind": "definition",
+          "title": "Assurance engagement",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "An engagement in which a practitioner expresses a **conclusion** designed to **enhance the degree of confidence** of the **intended users**, other than the responsible party, about the outcome of the evaluation or measurement of a **subject matter** against **criteria**."
+            }
+          ],
+          "sources": [
+            "ST p.23; FN p.7"
+          ]
+        },
+        {
+          "kind": "grid",
+          "title": "The five elements",
+          "body": [
+            {
+              "type": "table",
+              "header": [
+                "#",
+                "Card",
+                "Text"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "**Three-party relationship** (lavender, people icon)",
+                  "A practitioner, a responsible party and the intended users"
+                ],
+                [
+                  "2",
+                  "**Subject matter** (sand, document icon)",
+                  "Data prepared by the responsible party, e.g. the financial statements"
+                ],
+                [
+                  "3",
+                  "**Suitable criteria** (blue, ruler icon)",
+                  "The benchmark, e.g. IFRS Accounting Standards + law"
+                ],
+                [
+                  "4",
+                  "**Sufficient appropriate evidence** (sage, magnifier icon)",
+                  "Gathered with an attitude of professional scepticism"
+                ],
+                [
+                  "5",
+                  "**Written assurance report** (teal, document-tick icon)",
+                  "Gives reasonable or limited assurance"
+                ]
+              ]
+            }
+          ],
+          "sources": [
+            "ST p.24; FN p.7; KIT Q259 Orange Financials (b), answer & marking guide p.633 (PDF 658)"
+          ]
+        },
+        {
+          "kind": "diagram",
+          "title": "The three-party relationship, applied to an audit",
+          "file": "ch01-three-party.svg",
+          "alt": "Directors prepare the financial statements, which shareholders use. The external auditor evaluates the financial statements against criteria and gives an assurance report to the shareholders.",
+          "height": 250
+        },
+        {
+          "kind": "text",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "**Suitable criteria** must be: relevant, complete, reliable, neutral and understandable."
+            }
+          ],
+          "sources": [
+            "ST p.24"
+          ]
+        },
+        {
+          "kind": "trap",
+          "title": "Exam trap",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "If the **same people** are both the responsible party and the only users, there is **no three-party relationship**, so it is **not** an assurance engagement. For example, directors who ask for a report on their own KPI targets that only the board will use."
+            }
+          ],
+          "sources": [
+            "ER-MJ22 p.5–6 (Doge & Co: Trimp Transport Co)"
+          ]
+        },
+        {
+          "kind": "trap",
+          "title": "Exam trap",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "There are **five** elements, not four. A recent MCQ offered \"there are four elements to an assurance engagement\" as a statement, and it is **false**."
+            }
+          ],
+          "sources": [
+            "KIT Q46 Kamari Co, p.20 (PDF 45); ER-MJ23 p.4"
+          ]
+        },
+        {
+          "kind": "exam",
+          "title": "How it's examined",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "Asked as **\"Explain the five elements of an assurance engagement\" (5 marks)**, with **1 mark per element**. For each element, **name it and explain it in one line**. A list of names on its own does not *explain*."
+            }
+          ],
+          "sources": [
+            "KIT Q259 Orange Financials (b), question p.168 (PDF 193), marking guide p.633 (PDF 658)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-4",
+      "title": "4 · Reasonable vs limited assurance",
+      "color": "teal",
+      "tag": "Section A & B",
+      "blocks": [
+        {
+          "kind": "diagram",
+          "title": "Assurance meter",
+          "file": "ch01-assurance-meter.svg",
+          "alt": "A scale of assurance. A review gives limited, moderate assurance. An audit gives reasonable, high assurance. Absolute, 100% assurance is never possible.",
+          "height": 170
+        },
+        {
+          "kind": "text",
+          "body": [
+            {
+              "type": "table",
+              "header": [
+                "",
+                "Reasonable assurance",
+                "Limited assurance"
+              ],
+              "rows": [
+                [
+                  "**Example**",
+                  "**External audit**",
+                  "**Review** of financial statements"
+                ],
+                [
+                  "**Level**",
+                  "**High**, but not absolute",
+                  "**Moderate**: lower than an audit"
+                ],
+                [
+                  "**Engagement risk**",
+                  "Reduced to an **acceptably low** level",
+                  "Acceptable, but **higher** than for reasonable assurance"
+                ],
+                [
+                  "**Work done**",
+                  "Full range of procedures: inspection, observation, confirmation, recalculation, reperformance, analytical procedures and enquiry. Includes tests of controls, substantive procedures and a going concern review",
+                  "Mainly **enquiry and analytical procedures**. No confirmations, recalculations or tests of controls"
+                ],
+                [
+                  "**Conclusion**",
+                  "**Positive** form",
+                  "**Negative** form"
+                ],
+                [
+                  "**Standards**",
+                  "ISAs (International Standards on Auditing)",
+                  "ISREs (International Standards on Review Engagements)"
+                ],
+                [
+                  "**Suitable when**",
+                  "Subject matter & criteria are objective and formal; independent, reliable evidence is available",
+                  "Subject matter is more subjective or informal; evidence may be less independent or reliable"
+                ]
+              ]
+            }
+          ],
+          "sources": [
+            "ST p.24–28; FN p.8; ER-MJ22 p.4"
+          ]
+        },
+        {
+          "kind": "pair",
+          "body": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Positive:** \"In our opinion, the financial statements present fairly, in all material respects (give a true and fair view of) …\"",
+                "**Negative:** \"Nothing has come to our attention that causes us to believe that the financial statements do not present fairly, in all material respects (give a true and fair view of) …\""
+              ]
+            }
+          ],
+          "sources": [
+            "ST p.25"
+          ]
+        },
+        {
+          "kind": "grid",
+          "title": "Why never absolute (100%) assurance?",
+          "body": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "**Testing, not checking all:** auditors test samples, not 100% of transactions.",
+                "**Judgement:** estimates and evidence need professional judgement.",
+                "**Persuasive evidence:** most evidence is persuasive, not conclusive.",
+                "**Hidden fraud:** fraud is deliberate and often concealed by collusion.",
+                "**Incomplete information:** management may not give all relevant information.",
+                "**Estimates:** many figures in the financial statements are estimates, not facts."
+              ]
+            }
+          ],
+          "sources": [
+            "ST p.14–15, p.19"
+          ]
+        },
+        {
+          "kind": "tip",
+          "title": "Safna’s tip",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "In an answer, always link the level to the engagement: \"An **audit** gives **reasonable** assurance, expressed **positively** …; a **review** gives **limited** assurance, expressed **negatively** …\". The examiner criticised answers that only said \"positive and negative assurance\" without linking each to the type of engagement."
+            }
+          ],
+          "audio": "ch1-levels-of-assurance.mp3",
+          "sources": [
+            "KIT Q219 Sycamore Co (d)(ii), examiner's comments p.369 (PDF 394)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-5",
+      "title": "5 · Review engagements",
+      "color": "sand",
+      "tag": "Often answered badly",
+      "blocks": [
+        {
+          "kind": "definition",
+          "title": "Objective of a review engagement",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "To enable the practitioner to state whether, on the basis of procedures that do not provide all the evidence an audit would require, **anything has come to the practitioner's attention** that causes them to believe the financial statements are **not prepared, in all material respects**, in accordance with the framework."
+            }
+          ],
+          "sources": [
+            "ST p.28; KIT Q219 Sycamore Co (d)(i), answer p.366 (PDF 391)"
+          ]
+        },
+        {
+          "kind": "flow",
+          "title": "Review procedure",
+          "body": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Enquiry of management & staff",
+                "Analytical procedures",
+                "Limited assurance: negative conclusion"
+              ]
+            }
+          ],
+          "sources": [
+            "ST p.26, p.28"
+          ]
+        },
+        {
+          "kind": "pair",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "**Common reasons for a review** (sage) - An alternative to an audit where no audit is legally required - Half-yearly (six-monthly) or interim figures - A bank or investor wants some comfort at lower cost - Assurance on one figure, e.g. the receivables of an acquisition target"
+            },
+            {
+              "type": "paragraph",
+              "text": "**Not done in a review** (clay) - External confirmations (e.g. a receivables circularisation) - Recalculations & reperformance - Tests of controls - A going concern review"
+            }
+          ],
+          "sources": [
+            "FN p.8; ST p.26, p.28; KIT p.366 (PDF 391)"
+          ]
+        },
+        {
+          "kind": "exam",
+          "title": "How it's examined",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "In **Sycamore Co** (Exam Kit), few candidates could explain the **purpose** of a review engagement, and many scored nothing on that part. Learn the purpose wording above, then state the two differences from an audit:"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "**Scope of procedures:** enquiry & analytical procedures only.",
+                "**Level of assurance:** limited, in negative form."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "The marks were 2 for purpose and difference, and 2 for the levels of assurance."
+            }
+          ],
+          "sources": [
+            "KIT Q219 Sycamore Co (d), marking guide p.368 (PDF 393), examiner's comments p.369 (PDF 394)"
+          ]
+        },
+        {
+          "kind": "trap",
+          "title": "Exam trap",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "In a limited assurance review, **tests of controls** and **extensive tests of details over all balances** are **wrong** answers, because they belong in an audit. Enquiry of management and analytical procedures are the right answers."
+            }
+          ],
+          "sources": [
+            "ER-MJ22 p.5 (Doge & Co: Bradgate Co)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-6",
+      "title": "6 · The audit: objective & key concepts",
+      "color": "navy",
+      "tag": "Learn the wording",
+      "blocks": [
+        {
+          "kind": "definition",
+          "title": "Objective of an audit (ISA 200)",
+          "body": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "To obtain **reasonable assurance** about whether the financial statements as a whole are **free from material misstatement, whether due to fraud or error**; and thereby",
+                "To **express an opinion** on whether the financial statements are prepared, **in all material respects**, in accordance with an applicable financial reporting framework."
+              ]
+            }
+          ],
+          "sources": [
+            "ST p.10; FN p.5"
+          ]
+        },
+        {
+          "kind": "pair",
+          "title": "Who is responsible for what?",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "**Management is responsible for** (sage) - Preparing the financial statements fairly under the framework - Designing, implementing & maintaining internal control - Selecting and applying appropriate accounting policies - Making reasonable accounting estimates"
+            },
+            {
+              "type": "paragraph",
+              "text": "*Footer:* Stated in the auditor's report, the engagement letter and the written representations."
+            },
+            {
+              "type": "paragraph",
+              "text": "**The auditor is responsible for** (lavender) - Expressing an opinion on the financial statements - Planning & performing the audit under ISAs - Complying with the ethical requirements: the IESBA (International Ethics Standards Board for Accountants) Code and ACCA's Code of Ethics and Conduct"
+            },
+            {
+              "type": "paragraph",
+              "text": "*Footer:* The auditor is **not** responsible for preparing the financial statements or for detecting misstatements that are not material. An audit does **not** relieve management of its duties or assure the company's future viability."
+            }
+          ],
+          "sources": [
+            "ST p.12–14, p.16"
+          ]
+        },
+        {
+          "kind": "text",
+          "title": "Five ideas you will use in every chapter",
+          "body": [
+            {
+              "type": "table",
+              "header": [
+                "Concept",
+                "Meaning",
+                "Remember it as"
+              ],
+              "rows": [
+                [
+                  "**Reasonable assurance**",
+                  "A high, but not absolute, level of assurance",
+                  "\"Very confident, never certain\""
+                ],
+                [
+                  "**Materiality**",
+                  "Information is material if omitting, misstating or obscuring it could reasonably be expected to influence users' decisions. It can be material by **size** (quantitative) or by **nature** (qualitative)",
+                  "\"Would it change the user's decision?\""
+                ],
+                [
+                  "**Professional judgement**",
+                  "Applying relevant training, knowledge & experience, within auditing, accounting & ethical standards, to decide the appropriate course of action",
+                  "\"The auditor's experienced brain\""
+                ],
+                [
+                  "**Professional scepticism**",
+                  "An attitude: a **questioning mind**, being **alert** to possible misstatement, and **critically assessing** evidence",
+                  "\"Neither assume dishonesty nor unquestioned honesty\""
+                ],
+                [
+                  "**True & fair**",
+                  "**True** = factually accurate & conforms to the rules. **Fair** = free from bias and reflects substance. **View** = a professional judgement, not a certificate",
+                  "\"Present fairly, in all material respects\" means the same thing"
+                ]
+              ]
+            }
+          ],
+          "sources": [
+            "ST p.14–19"
+          ]
+        },
+        {
+          "kind": "pair",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "**Where judgement is used** (blue) - Applying ethics & ISAs - Assessing risks of material misstatement - Deciding the nature, timing & extent of procedures - Judging whether evidence is sufficient & appropriate - Drawing conclusions, e.g. on estimates"
+            },
+            {
+              "type": "paragraph",
+              "text": "**Scepticism means being alert to** (clay) - Signs of fraud or error - Evidence that contradicts other evidence - Doubts over documents or written representations - Situations needing extra procedures"
+            },
+            {
+              "type": "paragraph",
+              "text": "*Footer:* Without scepticism, auditors overlook unusual items, overgeneralise and use wrong assumptions."
+            }
+          ],
+          "sources": [
+            "ST p.16–18"
+          ]
+        },
+        {
+          "kind": "tip",
+          "title": "Safna’s tip",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "Professional scepticism is the attitude; professional judgement is the decision. In Section B, write \"the audit team should **maintain professional scepticism**\" only for manipulation or fraud-type risks, and always add **how**, e.g. \"by extending testing of judgemental areas\"."
+            }
+          ],
+          "sources": [
+            "Safna's own exam technique (not from the study text)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "section-7",
+      "title": "7 · The audit process",
+      "color": "teal",
+      "tag": "Big picture",
+      "blocks": [
+        {
+          "kind": "flow",
+          "title": "Audit stages",
+          "body": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Engagement letter",
+                "Planning",
+                "Risk assessment",
+                "Evaluate controls",
+                "Test controls (if relying)",
+                "Substantive procedures",
+                "Review & finalise",
+                "Written representations",
+                "Sign the auditor's report"
+              ]
+            }
+          ],
+          "sources": [
+            "FN p.5–6; ST p.20–21"
+          ]
+        },
+        {
+          "kind": "diagram",
+          "title": "Two audit approaches (decision chart)",
+          "file": "ch01-audit-approach.svg",
+          "alt": "After understanding the entity and its controls, the auditor decides whether controls look reliable. If yes, the auditor tests controls and reduces substantive testing. If no, the auditor uses a wholly substantive approach.",
+          "height": 230,
+          "sources": [
+            "ST p.22; FN p.6"
+          ]
+        },
+        {
+          "kind": "text",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "The audit is a **cycle**: each year's review feeds the next year's planning."
+            }
+          ],
+          "sources": [
+            "ST p.20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "title": "Recap",
+      "color": "lavender",
+      "tag": "Recap",
+      "blocks": [
+        {
+          "kind": "focus",
+          "title": "Exam focus · How this chapter is tested",
+          "body": [
+            {
+              "type": "table",
+              "header": [
+                "How it's tested",
+                "What to do"
+              ],
+              "rows": [
+                [
+                  "**Section A**",
+                  "Five elements, three-party relationship, reasonable vs limited, review procedures, true and fair"
+                ],
+                [
+                  "**Section B, 2–5 marks**",
+                  "\"Explain the five elements…\" (5), \"Explain the purpose of a review engagement and how it differs from an audit\" (2), \"Describe the level of assurance provided by external audits and review engagements\" (2)"
+                ],
+                [
+                  "**Marks**",
+                  "1 mark per well-explained point. Use the exact key words"
+                ]
+              ]
+            }
+          ],
+          "sources": [
+            "KIT p.P.10 (PDF 11, \"Analysis of past exams\"); KIT Q259 marking guide p.633 (PDF 658); KIT Q219 marking guide p.368 (PDF 393)"
+          ]
+        },
+        {
+          "kind": "tip",
+          "title": "Safna’s tip",
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "Use the exact key words the examiner rewards: **reasonable** (never absolute), **material misstatement**, **whether due to fraud or error**, **in all material respects**."
+            }
+          ]
+        },
+        {
+          "kind": "recap",
+          "entries": [
+            {
+              "question": "Name and explain the five elements of an assurance engagement.",
+              "answer": "Three-party relationship (practitioner, responsible party, intended users); subject matter; suitable criteria; sufficient appropriate evidence; written assurance report."
+            },
+            {
+              "question": "Which procedures are mainly used in a review engagement?",
+              "answer": "Enquiry and analytical procedures. No confirmations, recalculations or tests of controls."
+            },
+            {
+              "question": "Why can an audit never give absolute assurance?",
+              "answer": "Because of inherent limitations: testing on a sample basis, judgement, persuasive rather than conclusive evidence, concealed fraud, incomplete information and estimates."
+            },
+            {
+              "question": "Directors want assurance on figures that only they will use. Why is this not an assurance engagement?",
+              "answer": "The responsible party and the intended users are the same people, so there is no three-party relationship."
+            },
+            {
+              "question": "Write the conclusion of a review report in one sentence.",
+              "answer": "\"Nothing has come to our attention that causes us to believe that the financial statements do not present fairly, in all material respects, in accordance with IFRS Accounting Standards.\" (negative form, limited assurance)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "review": [
+    [
+      "VERIFY-1",
+      "**Study text edition.** Confirm the uploaded Chapter 1 PDF matches the Study Hub text for September 2026 – June 2027.",
+      "The file has no edition or date; its title is \"Untitled document – Google Docs\". All ST page numbers depend on this file."
+    ],
+    [
+      "VERIFY-2",
+      "**IIA definition of internal auditing.**",
+      "The notes use the 2017 wording (\"assurance and consulting activity\"). The IIA's Global Internal Audit Standards, effective 9 January 2025, replaced the definition with a Purpose Statement and renamed \"consulting\" to \"advisory\". Use whichever wording the 2026/27 study text uses."
+    ],
+    [
+      "VERIFY-3",
+      "**Examinable documents.** Download the AA (INT) list for September 2026 – June 2027 and confirm the review standards (ISRE 2400 Revised / 2410) are listed or not.",
+      "ACCA's web page lists the PDF but the link would not open for me. ST p.28 says review standards are not examinable documents, so the notes name ISREs only as a label."
+    ],
+    [
+      "VERIFY-4",
+      "**Faculty notes p.9 sample review report.** Not used in these notes.",
+      "It uses older wording (\"moderate assurance\", ISRE 2400 unrevised). Update or drop it in the faculty notes."
+    ],
+    [
+      "VERIFY-5",
+      "**Negative conclusion wording.**",
+      "FN p.8 paraphrases it as \"nothing has come to light to suggest errors or problems exist\". These notes use the study text wording (ST p.25). Confirm you are happy to replace your wording."
+    ],
+    [
+      "VERIFY-6",
+      "**IESBA's name.**",
+      "ST p.14 calls it the \"International Ethics Board for Accountants\". The correct name is the International Ethics Standards Board for Accountants, as in FN p.10. The notes use the correct name."
+    ],
+    [
+      "VERIFY-7",
+      "**ACCA Code of Ethics edition.**",
+      "ACCA restructured its Code on 1 July 2025, with a new Guide effective 1 January 2026. Confirm which edition the 2026/27 examinable documents list, if you want to name one in Chapter 4. Chapter 1 only names the Code."
+    ],
+    [
+      "VERIFY-8",
+      "**Marking tip for the five elements.**",
+      "The Kit marking guide gives 1 mark per element (Q259). The old draft's \"naming alone earns ½\" has no source, so it was removed. Add your own marking rule here if you teach one."
+    ],
+    [
+      "VERIFY-9",
+      "**Kit references.**",
+      "The Kit supplied is the 2025–26 edition. If students use the 2026–27 Kit, question numbers and pages may change (Q46–50 Kamari Co, Q219 Sycamore Co, Q259 Orange Financials)."
+    ],
+    [
+      "VERIFY-10",
+      "**Typical assurance services list kept.**",
+      "It comes from your own notes (FN p.3). Under the exam-focus rule, confirm you want the 8 cards, or cut to a one-line list."
+    ],
+    [
+      "VERIFY-11",
+      "**Voice note matches the tip.**",
+      "The clip was recorded for the earlier tip text. The tip wording now adds \"without linking each to the type of engagement\". Re-record if the clip no longer matches."
+    ],
+    [
+      "VERIFY-12 *(outside this chapter)*",
+      "**FN p.10 \"Four bodies under IFAC\"** includes the IAESB (education standards board).",
+      "The IAESB ceased operations in 2019, and IFAC's International Panel on Accountancy Education now advises on accountancy education. Update this before building Chapter 2."
+    ]
+  ]
+}

@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# client deliverables & internal docs
+/AA march 2027/
+AA_CLIENT_ESTIMATE.md
+Audited_AA_Proposal.pdf
+DEVELOPMENT_BUDGET.md
+STUDY_SETUP.md

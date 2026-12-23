@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 780 230" width="100%" role="img" aria-label="Audit approach: rely on controls or wholly substantive"><style>text{font-family:"Nunito Sans",Arial,sans-serif}</style>
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5D6478"/></marker></defs>
+<g><rect x="20" y="82" width="190" height="66" rx="16" fill="#EDF2F9" stroke="#5E7BB0" stroke-opacity=".45"/><text x="115" y="112" text-anchor="middle" font-size="15" font-weight="800" fill="#3D4A73">Understand the entity</text><text x="115" y="130" text-anchor="middle" font-size="12" fill="#5D6478">incl. its internal controls</text></g>
+<path d="M210 115 L262 115" stroke="#5D6478" stroke-width="1.5" marker-end="url(#a3)"/>
+<g><path d="M370 55 L470 115 L370 175 L270 115 Z" fill="#F8F1E5" stroke="#B98E4E" stroke-opacity=".5"/><text x="370" y="110" text-anchor="middle" font-size="14" font-weight="800" fill="#3D4A73">Controls look</text><text x="370" y="128" text-anchor="middle" font-size="14" font-weight="800" fill="#3D4A73">reliable?</text></g>
+<path d="M440 97 L520 50" stroke="#5D6478" stroke-width="1.5" marker-end="url(#a3)"/><text x="470" y="62" text-anchor="end" font-size="12" font-weight="700" fill="#6E9A82">Yes</text>
+<path d="M440 133 L520 180" stroke="#5D6478" stroke-width="1.5" marker-end="url(#a3)"/><text x="470" y="178" text-anchor="end" font-size="12" font-weight="700" fill="#B97B6E">No</text>
+<g><rect x="525" y="14" width="240" height="70" rx="16" fill="#EDF4EF" stroke="#6E9A82" stroke-opacity=".45"/><text x="645" y="46" text-anchor="middle" font-size="15" font-weight="800" fill="#3D4A73">Tests of controls</text><text x="645" y="64" text-anchor="middle" font-size="12" fill="#5D6478">+ reduced substantive testing</text></g>
+<g><rect x="525" y="146" width="240" height="70" rx="16" fill="#F7ECE9" stroke="#B97B6E" stroke-opacity=".45"/><text x="645" y="178" text-anchor="middle" font-size="15" font-weight="800" fill="#3D4A73">Wholly substantive</text><text x="645" y="196" text-anchor="middle" font-size="12" fill="#5D6478">approach: detailed testing only</text></g>
+<text x="645" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#5D6478">(the combined / compliance approach)</text>
+</svg>
