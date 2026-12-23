@@ -1,4 +1,5 @@
 import { MongoClient, type Db } from "mongodb";
+import { io } from "next/cache";
 import type {
   AttemptDoc,
   ChapterDoc,
@@ -31,6 +32,8 @@ function getClientPromise(): Promise<MongoClient> {
 }
 
 export async function getDb(): Promise<Db> {
+  // MongoDB reads the clock internally, even when reusing a connection.
+  await io();
   const client = await getClientPromise();
   const dbName = process.env.MONGODB_DB || "audited";
   return client.db(dbName);

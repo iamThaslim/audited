@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Eye,
@@ -14,7 +13,6 @@ import {
 import { Button } from "@/components/ui/Button";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -40,12 +38,8 @@ export default function LoginPage() {
         return;
       }
 
-      if (data.user?.role === "ADMIN") {
-        router.push("/admin");
-      } else {
-        router.push("/portal");
-      }
-      router.refresh();
+      // Start a fresh request with the session cookie set by the login API.
+      window.location.replace(data.user?.role === "ADMIN" ? "/admin" : "/portal");
     } catch {
       setError("Network error. Please try again.");
       setLoading(false);

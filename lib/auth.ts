@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { ObjectId } from "mongodb";
@@ -70,6 +71,8 @@ export async function verifySessionToken(
 }
 
 export async function getCurrentSessionUser() {
+  // Verify the live session only during a request, including JWT expiry checks.
+  await io();
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
