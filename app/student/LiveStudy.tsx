@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { fieldClass, linkClass, panelClass, PortalHeading } from "@/components/demo/PortalUi";
 import { StudyMarkdown } from "@/components/study/StudyMarkdown";
 import { NotePages } from "@/components/study/NotePages";
+import { WatermarkedNotes } from "@/components/study/WatermarkedNotes";
 import { errorMessage, studyApi, useStudyData, useStudyUser } from "@/components/study/client";
 import { Button } from "@/components/ui/Button";
 import { aaExamTitle, aaTuitionPath, aaExamPath } from "@/data/study/aa-tuition";
@@ -140,7 +141,7 @@ function ResourceReader({ resource, reviewed }: { resource: ResourceCard; review
     {resource.kind === "pdf" ? <NotePages source={"/api/study/asset?id=" + resource._id} />
       : data.error ? <p role="alert">{data.error}</p> : !data.data?.resource ? <p>Loading resource…</p>
       : resource.kind === "video" ? <a className={linkClass} href={data.data.resource.content} target="_blank" rel="noreferrer" onClick={() => void record()}>Watch on YouTube</a>
-      : <div className="print:hidden"><StudyMarkdown content={data.data.resource.content} /></div>}
+      : <WatermarkedNotes><StudyMarkdown content={data.data.resource.content} /></WatermarkedNotes>}
     {resource.kind === "pdf" || (resource.kind === "markdown" && data.data?.resource) ?
       <MarkOpened id={resource._id} onError={setError} /> : null}
     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={status}

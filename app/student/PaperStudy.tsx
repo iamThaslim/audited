@@ -8,6 +8,7 @@ import { type StudentPaper } from "@/data/demo-student";
 import { aaExamTitle } from "@/data/study/aa-tuition";
 import { materialStatus, readDocument, updateStudent, useDemoStudent, usePortal } from "@/lib/demo-portal";
 import { AaExamSections } from "./AaStudyNavigation";
+import { WatermarkedNotes } from "@/components/study/WatermarkedNotes";
 
 export function PaperStudy({ paper }: { paper: StudentPaper }) {
   const student = useDemoStudent();
@@ -56,7 +57,7 @@ export function PaperStudy({ paper }: { paper: StudentPaper }) {
                     <details className="mt-2 print:hidden" onToggle={event => { if (event.currentTarget.open) track(item.id); }}>
                       <summary className={`cursor-pointer ${linkClass}`}>Read document</summary>
                       {item.filename.toLowerCase().endsWith(".pdf")
-                        ? <LocalNotes id={item.id} />
+                        ? <WatermarkedNotes><LocalNotes id={item.id} /></WatermarkedNotes>
                         : <p>Ask your tutor for a PDF version to read here.</p>}
                     </details>
                   )}

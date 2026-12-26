@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@hyzyla/pdfium"],
   outputFileTracingIncludes: {
-    "/api/portal/notes": ["./data/portal-notes/*.pdf", "./node_modules/@hyzyla/pdfium/dist/pdfium.wasm"],
+    "/api/portal/notes": ["./data/portal-notes/generated/**/*"],
     "/api/study/*": ["./node_modules/@hyzyla/pdfium/dist/pdfium.wasm"],
   },
   experimental: {

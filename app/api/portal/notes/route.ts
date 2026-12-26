@@ -3,10 +3,27 @@ import path from "node:path";
 import type { NextRequest } from "next/server";
 import { getCurrentSessionUser } from "@/lib/auth";
 import { getCollections } from "@/lib/db";
-import { readNotes } from "@/lib/notes";
+import { noteImageResponse } from "@/lib/notes-response";
+import { chaptersWithNotes } from "@/lib/portal-notes";
 import { failure, json } from "@/lib/study/http";
 
-const chaptersWithNotes = new Set(["ch1", "ch2", "ch3", "ch4"]);
+async function serveNotes(slug: string, page: string | null) {
+  const source = path.join(process.cwd(), "data", "portal-notes");
+  if (process.env.NODE_ENV === "development") {
+    const { readNotes } = await import("@/lib/notes");
+    return readNotes(await readFile(path.join(source, slug + ".pdf")), page);
+  }
+
+  const directory = path.join(source, "generated", slug);
+  const listing = JSON.parse(await readFile(path.join(directory, "pages.json"), "utf8"));
+  if (page === null) return json(listing);
+
+  const number = Number(page);
+  if (!Number.isSafeInteger(number) || number < 1 || number > listing.pages.length) {
+    return json({ error: "Page not found." }, 404);
+  }
+  return noteImageResponse(await readFile(path.join(directory, number + ".webp")));
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -18,8 +35,7 @@ export async function GET(request: NextRequest) {
     if (!chaptersWithNotes.has(slug) || !(await chapters.findOne({ paperCode: "AA-M27", slug, isUnlocked: true }))) {
       return json({ error: "Notes are unavailable for this chapter." }, 404);
     }
-    const bytes = await readFile(path.join(process.cwd(), "data", "portal-notes", slug + ".pdf"));
-    return await readNotes(bytes, query.get("page"));
+    return await serveNotes(slug, query.get("page"));
   } catch (error) {
     if (error instanceof Error && "code" in error) {
       console.error("Portal notes request failed:", error.code);
