@@ -1,18 +1,17 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { BookOpen, Download, ExternalLink, PlayCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { BookOpen, ExternalLink, PlayCircle } from "lucide-react";
 import { linkClass, panelClass, PortalHeading } from "@/components/demo/PortalUi";
 import { type StudentPaper } from "@/data/demo-student";
 import { aaExamTitle } from "@/data/study/aa-tuition";
-import { materialStatus, openDocument, updateStudent, useDemoStudent, usePortal } from "@/lib/demo-portal";
+import { materialStatus, readDocument, updateStudent, useDemoStudent, usePortal } from "@/lib/demo-portal";
 import { AaExamSections } from "./AaStudyNavigation";
 
 export function PaperStudy({ paper }: { paper: StudentPaper }) {
   const student = useDemoStudent();
   const { materials, activity } = usePortal();
-  const [error, setError] = useState("");
   const progress = activity[student.id];
 
   function track(id: string, reviewed?: boolean) {
@@ -39,9 +38,8 @@ export function PaperStudy({ paper }: { paper: StudentPaper }) {
       {paper.id === "aa" && <AaExamSections />}
       <section aria-labelledby="materials-heading" className="grid gap-4">
         <h2 id="materials-heading" className="text-xl/7 font-semibold">General study materials</h2>
-        {error && <p role="alert" className="text-sm text-muted-foreground">{error}</p>}
         {materials.map(item => {
-          const Icon = item.type === "video" ? PlayCircle : item.type === "document" ? Download : BookOpen;
+          const Icon = item.type === "video" ? PlayCircle : BookOpen;
           const status = materialStatus(progress, item.id);
           return (
             <article key={item.id} className={`grid gap-4 ${panelClass}`}>
@@ -55,11 +53,12 @@ export function PaperStudy({ paper }: { paper: StudentPaper }) {
                     </a>
                   )}
                   {item.type === "document" && (
-                    <button type="button" className={`mt-2 ${linkClass}`} onClick={async () => {
-                      setError("");
-                      try { await openDocument(item.id, item.filename); track(item.id); }
-                      catch { setError(`Could not open ${item.title} in this browser.`); }
-                    }}>Download document</button>
+                    <details className="mt-2 print:hidden" onToggle={event => { if (event.currentTarget.open) track(item.id); }}>
+                      <summary className={`cursor-pointer ${linkClass}`}>Read document</summary>
+                      {item.filename.toLowerCase().endsWith(".pdf")
+                        ? <LocalNotes id={item.id} />
+                        : <p>Ask your tutor for a PDF version to read here.</p>}
+                    </details>
                   )}
                   {item.type === "article" && (
                     <details className="mt-2" onToggle={event => { if (event.currentTarget.open) track(item.id); }}>
@@ -81,5 +80,47 @@ export function PaperStudy({ paper }: { paper: StudentPaper }) {
         })}
       </section>
     </div>
+  );
+}
+
+function LocalNotes({ id }: { id: string }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const element = container.current!;
+    let cancelled = false;
+    async function render() {
+      const file = await readDocument(id);
+      const { PDFiumLibrary } = await import("@hyzyla/pdfium/inline");
+      const library = await PDFiumLibrary.init();
+      try {
+        const pdf = await library.loadDocument(new Uint8Array(await file.arrayBuffer()));
+        try {
+          for (const page of pdf.pages()) {
+            const { width, height, data } = await page.render({ scale: 2, render: "bitmap" });
+            if (cancelled) return;
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            canvas.className = "w-full";
+            canvas.setAttribute("aria-label", page.getText());
+            canvas.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(data), width, height), 0, 0);
+            element.append(canvas);
+            page.close();
+          }
+        } finally {
+          pdf.destroy();
+        }
+      } finally {
+        library.destroy();
+      }
+    }
+    render().catch(() => { if (!cancelled) setError(true); });
+    return () => { cancelled = true; element.replaceChildren(); };
+  }, [id]);
+
+  return error ? <p role="alert">This document could not be opened.</p> : (
+    <div ref={container} onContextMenu={event => event.preventDefault()} />
   );
 }

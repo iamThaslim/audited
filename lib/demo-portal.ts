@@ -172,10 +172,14 @@ export async function resetDemoPortal() {
   selectStudent(DEMO_STUDENT.id);
 }
 
-export async function openDocument(id: string, filename: string) {
+export async function readDocument(id: string) {
   const file: Blob | undefined = await documentRequest("readonly", store => store.get(id));
   if (!file) throw new Error("This document is not available in this browser.");
-  const url = URL.createObjectURL(file);
+  return file;
+}
+
+export async function openDocument(id: string, filename: string) {
+  const url = URL.createObjectURL(await readDocument(id));
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;

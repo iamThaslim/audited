@@ -46,7 +46,6 @@ const CHAPTER_DEFINITIONS: Omit<ChapterDoc, "_id" | "hasSectionA" | "hasSectionB
     title: "Introduction to assurance",
     description: "Why audits exist, assurance engagements, reasonable vs limited assurance.",
     isUnlocked: true,
-    pdfUrl: "/materials/ch1-notes.pdf",
     accentColor: "blue",
   },
   {
@@ -58,7 +57,6 @@ const CHAPTER_DEFINITIONS: Omit<ChapterDoc, "_id" | "hasSectionA" | "hasSectionB
     title: "External audit: rules & regulations",
     description: "Appointment, removal, rights and duties of external auditors, and ISAs.",
     isUnlocked: true,
-    pdfUrl: "/materials/ch2-notes.pdf",
     accentColor: "teal",
   },
   {
@@ -70,7 +68,6 @@ const CHAPTER_DEFINITIONS: Omit<ChapterDoc, "_id" | "hasSectionA" | "hasSectionB
     title: "Corporate governance",
     description: "Board composition, NEDs, audit committees, and internal audit reporting.",
     isUnlocked: true,
-    pdfUrl: "/materials/ch3-notes.pdf",
     accentColor: "purple",
   },
   {
@@ -82,7 +79,6 @@ const CHAPTER_DEFINITIONS: Omit<ChapterDoc, "_id" | "hasSectionA" | "hasSectionB
     title: "Professional ethics",
     description: "Fundamental principles, threats to independence, safeguards, and confidentiality.",
     isUnlocked: true,
-    pdfUrl: "/materials/ch4-notes.pdf",
     accentColor: "amber",
   },
   {
@@ -188,6 +184,7 @@ export async function seedDatabase() {
     await chapters.updateOne(
       { paperCode: ch.paperCode, number: ch.number },
       {
+        $unset: { pdfUrl: "" },
         $set: {
           ...ch,
           hasSectionA,

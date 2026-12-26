@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { fieldClass, linkClass, panelClass, PortalHeading } from "@/components/demo/PortalUi";
 import { StudyMarkdown } from "@/components/study/StudyMarkdown";
+import { NotePages } from "@/components/study/NotePages";
 import { errorMessage, studyApi, useStudyData, useStudyUser } from "@/components/study/client";
 import { Button } from "@/components/ui/Button";
 import { aaExamTitle, aaTuitionPath, aaExamPath } from "@/data/study/aa-tuition";
@@ -136,28 +137,16 @@ function ResourceReader({ resource, reviewed }: { resource: ResourceCard; review
   return <article className="grid gap-5">
     <Link className={linkClass} href={aaTuitionPath + "/" + resource.chapterId}>← Back to chapter</Link>
     <PortalHeading title={resource.title} />
-    {resource.kind === "pdf" ? <a className={linkClass} href={"/api/study/asset?id=" + resource._id} onClick={() => void record()}>Download PDF</a>
+    {resource.kind === "pdf" ? <NotePages source={"/api/study/asset?id=" + resource._id} />
       : data.error ? <p role="alert">{data.error}</p> : !data.data?.resource ? <p>Loading resource…</p>
       : resource.kind === "video" ? <a className={linkClass} href={data.data.resource.content} target="_blank" rel="noreferrer" onClick={() => void record()}>Watch on YouTube</a>
-      : <MarkdownReader id={resource._id} content={data.data.resource.content} />}
+      : <div className="print:hidden"><StudyMarkdown content={data.data.resource.content} /></div>}
+    {resource.kind === "pdf" || (resource.kind === "markdown" && data.data?.resource) ?
+      <MarkOpened id={resource._id} onError={setError} /> : null}
     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={status}
       className={fieldClass} onChange={event => void record(event.target.checked)} /> Mark as reviewed</label>
     {error && <p role="alert">{error}</p>}
   </article>;
-}
-
-function MarkdownReader({ id, content }: { id: string; content: string }) {
-  const [error, setError] = useState("");
-  return <div data-study-print className="grid gap-4">
-    <Button type="button" variant="outline" className="w-fit print:hidden" onClick={() => {
-      const closed = [...document.querySelectorAll<HTMLDetailsElement>("[data-study-print] details:not([open])")];
-      const restore = () => closed.forEach(detail => { detail.open = false; });
-      closed.forEach(detail => { detail.open = true; });
-      window.addEventListener("afterprint", restore, { once: true });
-      window.print();
-    }}>Print or save PDF</Button>
-    <StudyMarkdown content={content} /><MarkOpened id={id} onError={setError} />{error && <p role="alert">{error}</p>}
-  </div>;
 }
 
 function MarkOpened({ id, onError }: { id: string; onError: (value: string) => void }) {

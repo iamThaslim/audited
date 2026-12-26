@@ -36,7 +36,6 @@ export interface ChapterDoc {
   title: string;
   description: string;
   isUnlocked: boolean;
-  pdfUrl?: string;
   accentColor: "blue" | "teal" | "purple" | "amber";
   hasSectionA: boolean;
   hasSectionB: boolean;

@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: ["@hyzyla/pdfium"],
+  outputFileTracingIncludes: {
+    "/api/portal/notes": ["./AA march 2027/Primary chapter *.pdf", "./node_modules/@hyzyla/pdfium/dist/pdfium.wasm"],
+    "/api/study/*": ["./node_modules/@hyzyla/pdfium/dist/pdfium.wasm"],
+  },
   experimental: {
     agentFeedback: true,
     turbopackPluginRuntimeStrategy: "workerThreads",

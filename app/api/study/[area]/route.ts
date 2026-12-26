@@ -2,6 +2,7 @@
 import { get, put } from "@vercel/blob";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
+import { readNotes } from "@/lib/notes";
 import { studyDb, type StudyDb } from "@/lib/study/db";
 import { failure, json, StudyError } from "@/lib/study/http";
 import { verifyPassword } from "@/lib/study/password.mjs";
@@ -88,6 +89,10 @@ export async function GET(request: NextRequest, { params }: Context) {
       }
       const asset = await get(resource.content, { access: "private" });
       if (!asset || asset.statusCode !== 200) throw new StudyError("File not found.", 404);
+      if (resource.kind === "pdf" && user.role === "student") {
+        const bytes = await new Response(asset.stream).arrayBuffer();
+        return await readNotes(new Uint8Array(bytes), query.get("page"));
+      }
       return new Response(asset.stream, { headers: {
         "Content-Type": resource.mime ?? "application/octet-stream",
         "Content-Disposition": resource.kind === "pdf" ? "attachment" : "inline",
