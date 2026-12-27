@@ -8,6 +8,7 @@ async function AdminAuthGate() {
   if (!user) {
     redirect("/login");
   }
+  if (user.role === "MENTOR") redirect("/mentor");
   if (user.role !== "ADMIN") {
     redirect("/portal");
   }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { NotePages } from "@/components/study/NotePages";
-import { getCollections } from "@/lib/db";
+import { getPortalChapter, hasNotes, getPractice } from "@/lib/portal-chapters";
 import { PortalBreadcrumbs } from "@/components/portal/PortalHeader";
 
 export default async function ChapterNotesPage({
@@ -11,15 +11,9 @@ export default async function ChapterNotesPage({
   params: Promise<{ chapterSlug: string }>;
 }) {
   const { chapterSlug } = await params;
-  const { chapters } = await getCollections();
-  const chapter = await chapters.findOne({
-    paperCode: "AA-M27",
-    slug: chapterSlug,
-  });
-
-  if (!chapter || !chapter.isUnlocked) {
-    notFound();
-  }
+  const chapter = await getPortalChapter(chapterSlug);
+  if (!chapter || !hasNotes(chapter)) notFound();
+  const { cases, questions } = await getPractice(chapter);
 
   return (
     <div className="space-y-6">
@@ -54,13 +48,15 @@ export default async function ChapterNotesPage({
             {chapter.syllabusCode}
           </span>
 
-          <Link
-            href={`/portal/tutor/${chapter.slug}/practice`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/25"
-          >
-            <span>Go to Practice Questions</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          {(cases.length > 0 || questions.length > 0) && (
+            <Link
+              href={`/portal/tutor/${chapter.slug}/practice`}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/25"
+            >
+              <span>Go to Practice Questions</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
         </div>
       </section>
 
@@ -74,7 +70,7 @@ export default async function ChapterNotesPage({
         </Link>
       </div>
 
-      <NotePages key={chapter.slug} source={"/api/portal/notes?chapter=" + encodeURIComponent(chapter.slug)} />
+      <NotePages key={chapter.slug} source={"/api/portal/notes?chapter=" + encodeURIComponent(chapter.slug) + "&v=" + (chapter.revision ?? 0)} />
     </div>
   );
 }

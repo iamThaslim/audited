@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { getCurrentSessionUser } from "@/lib/auth";
 import { getCollections } from "@/lib/db";
+import { getPortalChapter, getPractice } from "@/lib/portal-chapters";
 import { PortalBreadcrumbs } from "@/components/portal/PortalHeader";
 
 export default async function SectionBQuestionListPage({
@@ -12,20 +13,11 @@ export default async function SectionBQuestionListPage({
 }) {
   const { chapterSlug } = await params;
   const user = await getCurrentSessionUser();
-  const { chapters, secBQuestions, attempts } = await getCollections();
+  const { attempts } = await getCollections();
+  const chapter = await getPortalChapter(chapterSlug);
+  if (!chapter) notFound();
 
-  const chapter = await chapters.findOne({
-    paperCode: "AA-M27",
-    slug: chapterSlug,
-  });
-  if (!chapter || !chapter.isUnlocked) {
-    notFound();
-  }
-
-  const questions = await secBQuestions
-    .find({ paperCode: "AA-M27", chapterSlug })
-    .sort({ order: 1 })
-    .toArray();
+  const { questions } = await getPractice(chapter);
 
   const userAttempts = user
     ? await attempts

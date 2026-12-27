@@ -8,6 +8,7 @@ async function PortalAuthGuard({ children }: { children: ReactNode }) {
   if (!user) {
     redirect("/login");
   }
+  if (user.role === "MENTOR") redirect("/mentor");
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f5f7fc]">

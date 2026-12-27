@@ -1,6 +1,7 @@
-import type { ObjectId } from "mongodb";
+import type { Binary, ObjectId } from "mongodb";
+import type { ChapterBank } from "@/lib/question-bank";
 
-export type UserRole = "ADMIN" | "STUDENT";
+export type UserRole = "ADMIN" | "STUDENT" | "MENTOR";
 
 export interface UserDoc {
   _id?: ObjectId;
@@ -39,6 +40,10 @@ export interface ChapterDoc {
   accentColor: "blue" | "teal" | "purple" | "amber";
   hasSectionA: boolean;
   hasSectionB: boolean;
+  revision?: number;
+  notesName?: string;
+  notesPdf?: Binary;
+  bank?: ChapterBank;
 }
 
 export type ScenarioBlock =
@@ -124,6 +129,12 @@ export interface SecBQuestionDoc {
   parts: SecBPart[];
 }
 
+export interface WrittenReview {
+  answers: { part: number; text?: string; rows?: string[][] }[];
+  question?: Pick<SecBQuestionDoc, "scenario" | "parts">;
+  source: "submitted" | "current" | "missing";
+}
+
 export interface AttemptDoc {
   _id?: ObjectId;
   userId: string;
@@ -144,6 +155,7 @@ export interface AttemptDoc {
   secAAnswers?: unknown[];
   secAResults?: { q: number; correct: boolean }[];
   // For Section B: user written answers per part index
-  secBAnswers?: { part: number; text?: string; rows?: string[][] }[];
+  secBAnswers?: WrittenReview["answers"];
+  secBQuestion?: WrittenReview["question"];
   submittedAt: Date;
 }

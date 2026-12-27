@@ -4,16 +4,19 @@ import { z } from "zod";
 import { getCurrentSessionUser, hashPassword } from "@/lib/auth";
 import { getCollections } from "@/lib/db";
 
-const createStudentSchema = z.object({
-  username: z.string().trim().min(2, "Student ID / username is required"),
-  name: z.string().trim().min(2, "Student name is required"),
+const loginRole = z.enum(["STUDENT", "MENTOR"]).default("STUDENT");
+const createLoginSchema = z.object({
+  role: loginRole,
+  username: z.string().trim().min(2, "Username is required"),
+  name: z.string().trim().min(2, "Full name is required"),
   email: z.string().trim().email().optional().or(z.literal("")),
   password: z.string().min(6, "Password must be at least 6 characters"),
   allowedPaperCodes: z.array(z.string()).default(["AA-M27"]),
 });
 
-const updateStudentSchema = z.object({
-  id: z.string().min(1),
+const updateLoginSchema = z.object({
+  role: loginRole,
+  id: z.string().regex(/^[a-fA-F0-9]{24}$/),
   active: z.boolean().optional(),
   name: z.string().trim().min(2).optional(),
   password: z.string().min(6).optional(),
@@ -27,8 +30,8 @@ export async function GET() {
   }
 
   const { users, attempts } = await getCollections();
-  const studentDocs = await users
-    .find({ role: "STUDENT" }, { projection: { passwordHash: 0 } })
+  const logins = await users
+    .find({ role: { $in: ["STUDENT", "MENTOR"] } }, { projection: { passwordHash: 0 } })
     .sort({ createdAt: -1 })
     .toArray();
 
@@ -70,7 +73,10 @@ export async function GET() {
   const statsMap = new Map(statsAgg.map((s) => [s._id, s]));
 
   return NextResponse.json({
-    students: studentDocs.map((u) => {
+    mentors: logins.filter(u => u.role === "MENTOR").map(u => ({
+      id: u._id.toString(), username: u.username, name: u.name, active: u.active,
+    })),
+    students: logins.filter(u => u.role === "STUDENT").map((u) => {
       const id = u._id!.toString();
       const st = statsMap.get(id);
       return {
@@ -99,7 +105,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const parsed = createStudentSchema.safeParse(body);
+    const parsed = createLoginSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message || "Invalid input" },
@@ -118,41 +124,46 @@ export async function POST(request: Request) {
     });
     if (existing) {
       return NextResponse.json(
-        { error: "A user with this Student ID already exists" },
+        { error: "A user with this username already exists" },
         { status: 409 }
       );
     }
 
     const now = new Date();
+    const { role } = parsed.data;
+    const allowedPaperCodes = role === "MENTOR" ? [] : parsed.data.allowedPaperCodes;
     const inserted = await users.insertOne({
       username: parsed.data.username,
       name: parsed.data.name,
       email: parsed.data.email || undefined,
       passwordHash: await hashPassword(parsed.data.password),
-      role: "STUDENT",
+      role,
       active: true,
-      allowedPaperCodes: parsed.data.allowedPaperCodes,
+      allowedPaperCodes,
       createdAt: now,
       updatedAt: now,
     });
 
     return NextResponse.json(
       {
-        student: {
+        [role === "MENTOR" ? "mentor" : "student"]: {
           id: inserted.insertedId.toString(),
           username: parsed.data.username,
           name: parsed.data.name,
           email: parsed.data.email || "",
           active: true,
-          allowedPaperCodes: parsed.data.allowedPaperCodes,
+          allowedPaperCodes,
         },
       },
       { status: 201 }
     );
   } catch (error) {
-    console.error("Create student error:", error);
+    if (error instanceof Error && "code" in error && error.code === 11000) {
+      return NextResponse.json({ error: "A user with this username already exists" }, { status: 409 });
+    }
+    console.error("Create login error:", error);
     return NextResponse.json(
-      { error: "Failed to create student" },
+      { error: "Failed to create login" },
       { status: 500 }
     );
   }
@@ -166,7 +177,7 @@ export async function PATCH(request: Request) {
 
   try {
     const body = await request.json();
-    const parsed = updateStudentSchema.safeParse(body);
+    const parsed = updateLoginSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message || "Invalid update" },
@@ -178,21 +189,22 @@ export async function PATCH(request: Request) {
     const updates: Record<string, unknown> = { updatedAt: new Date() };
     if (typeof parsed.data.active === "boolean") updates.active = parsed.data.active;
     if (parsed.data.name) updates.name = parsed.data.name;
-    if (parsed.data.allowedPaperCodes)
+    if (parsed.data.role === "STUDENT" && parsed.data.allowedPaperCodes)
       updates.allowedPaperCodes = parsed.data.allowedPaperCodes;
     if (parsed.data.password)
       updates.passwordHash = await hashPassword(parsed.data.password);
 
-    await users.updateOne(
-      { _id: new ObjectId(parsed.data.id), role: "STUDENT" },
+    const result = await users.updateOne(
+      { _id: new ObjectId(parsed.data.id), role: parsed.data.role },
       { $set: updates }
     );
 
+    if (!result.matchedCount) return NextResponse.json({ error: "Login not found" }, { status: 404 });
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error("Update student error:", error);
+    console.error("Update login error:", error);
     return NextResponse.json(
-      { error: "Failed to update student" },
+      { error: "Failed to update login" },
       { status: 500 }
     );
   }

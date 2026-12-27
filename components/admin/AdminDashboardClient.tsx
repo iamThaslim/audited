@@ -14,44 +14,18 @@ import {
   Unlock,
   Users,
 } from "lucide-react";
+import { ChapterEditor, type ChapterRow } from "./ChapterEditor";
+import { StudentProgress, type AttemptRow } from "./StudentProgress";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
-interface StudentRow {
+interface LoginRow {
   id: string;
   username: string;
   name: string;
-  email: string;
   active: boolean;
-  allowedPaperCodes: string[];
-  totalAttempts: number;
-  secAAttempts: number;
-  avgSecAPercent: number | null;
-  lastActive: string | null;
-}
-
-interface AttemptRow {
-  _id: string;
-  username: string;
-  studentName: string;
-  chapterNumber: number;
-  sectionType: "A" | "B";
-  caseTitle: string;
-  attemptNumber: number;
-  score: number;
-  maxScore: number;
-  secondsTaken: number;
-  submittedAt: string;
-}
-
-interface ChapterRow {
-  _id: string;
-  paperCode: string;
-  number: number;
-  slug: string;
-  syllabusCode: string;
-  title: string;
-  isUnlocked: boolean;
+  totalAttempts?: number;
+  avgSecAPercent?: number | null;
 }
 
 interface PaperRow {
@@ -71,22 +45,28 @@ export function AdminDashboardClient({
   adminUsername: string;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"students" | "attempts" | "curriculum">(
+  const [tab, setTab] = useState<"students" | "mentors" | "attempts" | "curriculum">(
     "students"
   );
-  const [students, setStudents] = useState<StudentRow[]>([]);
+  const [students, setStudents] = useState<LoginRow[]>([]);
+  const [mentors, setMentors] = useState<LoginRow[]>([]);
+  const isMentorTab = tab === "mentors";
+  const logins = isMentorTab ? mentors : students;
+  const loginRole = isMentorTab ? "MENTOR" : "STUDENT";
   const [attempts, setAttempts] = useState<AttemptRow[]>([]);
+
   const [chapters, setChapters] = useState<ChapterRow[]>([]);
+  const [editingChapter, setEditingChapter] = useState<ChapterRow | "new" | null>(null);
   const [papers, setPapers] = useState<PaperRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
-  // Create student form
+  // Create login form
   const [newUsername, setNewUsername] = useState("");
   const [newName, setNewName] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [creatingStudent, setCreatingStudent] = useState(false);
+  const [creatingLogin, setCreatingLogin] = useState(false);
 
   // Create paper form
   const [paperCode, setPaperCode] = useState("");
@@ -114,6 +94,7 @@ export function AdminDashboardClient({
         pRes.json(),
       ]);
       setStudents(sData.students || []);
+      setMentors(sData.mentors || []);
       setAttempts(aData.attempts || []);
       setChapters(cData.chapters || []);
       setPapers(pData.papers || []);
@@ -135,6 +116,7 @@ export function AdminDashboardClient({
       .then(([sData, aData, cData, pData]) => {
         if (!active) return;
         setStudents(sData.students || []);
+        setMentors(sData.mentors || []);
         setAttempts(aData.attempts || []);
         setChapters(cData.chapters || []);
         setPapers(pData.papers || []);
@@ -156,17 +138,18 @@ export function AdminDashboardClient({
     router.refresh();
   }
 
-  async function handleCreateStudent(e: FormEvent) {
+  async function handleCreateLogin(e: FormEvent) {
     e.preventDefault();
     setErrorMsg("");
     setStatusMsg("");
-    setCreatingStudent(true);
+    setCreatingLogin(true);
 
     try {
       const res = await fetch("/api/admin/students", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          role: loginRole,
           username: newUsername,
           name: newName,
           password: newPassword,
@@ -175,27 +158,30 @@ export function AdminDashboardClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error || "Failed to create student");
+        setErrorMsg(data.error || "Failed to create login");
       } else {
-        setStatusMsg(
-          `Created student ${data.student.username} (${data.student.name}).`
-        );
+        const login = isMentorTab ? data.mentor : data.student;
+        setStatusMsg(`Created ${isMentorTab ? "mentor" : "student"} login for ${login.name} (${login.username}).`);
         setNewUsername("");
         setNewName("");
         setNewPassword("");
         await loadAll();
       }
     } finally {
-      setCreatingStudent(false);
+      setCreatingLogin(false);
     }
   }
 
-  async function toggleStudentActive(id: string, current: boolean) {
-    await fetch("/api/admin/students", {
+  async function toggleLoginActive(id: string, current: boolean) {
+    const response = await fetch("/api/admin/students", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, active: !current }),
+      body: JSON.stringify({ id, role: loginRole, active: !current }),
     });
+    if (!response.ok) {
+      setErrorMsg("Could not update login status.");
+      return;
+    }
     await loadAll();
   }
 
@@ -207,22 +193,31 @@ export function AdminDashboardClient({
     const res = await fetch("/api/admin/students", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, password: resetPasswordVal }),
+      body: JSON.stringify({ id, role: loginRole, password: resetPasswordVal }),
     });
     if (res.ok) {
-      setStatusMsg("Student password updated.");
+      setStatusMsg("Password updated.");
       setResetId(null);
       setResetPasswordVal("");
+    } else {
+      setErrorMsg("Could not update the password.");
     }
   }
 
   async function toggleChapterLock(id: string, current: boolean) {
-    await fetch("/api/admin/chapters", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, isUnlocked: !current }),
-    });
-    await loadAll();
+    setErrorMsg("");
+    setStatusMsg("");
+    try {
+      const response = await fetch("/api/admin/chapters", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, isUnlocked: !current }),
+      });
+      if (!response.ok) throw new Error();
+      await loadAll();
+    } catch {
+      setErrorMsg("Could not change chapter access.");
+    }
   }
 
   async function handleCreatePaper(e: FormEvent) {
@@ -374,10 +369,11 @@ export function AdminDashboardClient({
 
         {/* Navigation Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {(
               [
                 { id: "students", label: "Students & Logins", icon: Users },
+                { id: "mentors", label: "Mentor Logins", icon: BookOpen },
                 { id: "attempts", label: "Student Progress", icon: CheckCircle2 },
                 { id: "curriculum", label: "Chapters & Papers", icon: BookOpen },
               ] as const
@@ -385,7 +381,17 @@ export function AdminDashboardClient({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setTab(item.id)}
+                onClick={() => {
+                  if (item.id === tab) return;
+                  setTab(item.id);
+                  setNewUsername("");
+                  setNewName("");
+                  setNewPassword("");
+                  setResetId(null);
+                  setResetPasswordVal("");
+                  setStatusMsg("");
+                  setErrorMsg("");
+                }}
                 className={cn(
                   "inline-flex h-9 items-center gap-2 rounded-lg px-4 text-xs font-semibold transition-colors cursor-pointer",
                   tab === item.id
@@ -415,28 +421,29 @@ export function AdminDashboardClient({
           </div>
         ) : null}
 
-        {/* TAB 1: STUDENTS */}
-        {!loading && tab === "students" && (
+        {!loading && (tab === "students" || isMentorTab) && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <form
-              onSubmit={handleCreateStudent}
+              onSubmit={handleCreateLogin}
               className="space-y-4 rounded-2xl border border-border bg-surface p-6 lg:col-span-4"
             >
               <h2 className="text-base font-bold text-foreground">
-                Create Student Login
+                Create {isMentorTab ? "Mentor" : "Student"} Login
               </h2>
               <p className="text-xs text-muted-foreground">
-                Share the Student ID and password directly with your student.
+                {isMentorTab
+                  ? "Mentors can view student progress and written answers. Share their username and password privately."
+                  : "Share the Student ID and password directly with your student."}
               </p>
 
               <div>
                 <label className="mb-1 block text-xs font-semibold text-muted-foreground">
-                  Student ID / Username
+                  {isMentorTab ? "Username" : "Student ID / Username"}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. AA2027-002"
+                  placeholder={isMentorTab ? "Mentor username" : "e.g. AA2027-002"}
                   value={newUsername}
                   onChange={(e) => setNewUsername(e.target.value)}
                   className="h-9 w-full rounded-lg border border-border px-3 text-sm outline-none focus:border-primary"
@@ -450,7 +457,7 @@ export function AdminDashboardClient({
                 <input
                   type="text"
                   required
-                  placeholder="Student Name"
+                  placeholder={isMentorTab ? "Mentor name" : "Student name"}
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   className="h-9 w-full rounded-lg border border-border px-3 text-sm outline-none focus:border-primary"
@@ -474,12 +481,12 @@ export function AdminDashboardClient({
 
               <Button
                 type="submit"
-                disabled={creatingStudent}
+                disabled={creatingLogin}
                 className="w-full"
               >
                 <Plus className="h-4 w-4" />
                 <span>
-                  {creatingStudent ? "Creating..." : "Create Student"}
+                  {creatingLogin ? "Creating..." : isMentorTab ? "Create Mentor" : "Create Student"}
                 </span>
               </Button>
             </form>
@@ -489,16 +496,16 @@ export function AdminDashboardClient({
                 <table className="w-full text-left text-xs sm:text-sm">
                   <thead className="border-b border-border bg-theme-muted text-xs font-semibold text-muted-foreground">
                     <tr>
-                      <th className="px-4 py-3">Student ID</th>
+                      <th className="px-4 py-3">{isMentorTab ? "Username" : "Student ID"}</th>
                       <th className="px-4 py-3">Name</th>
-                      <th className="px-4 py-3">Attempts</th>
-                      <th className="px-4 py-3">Avg Sec A</th>
+                      {!isMentorTab && <th className="px-4 py-3">Attempts</th>}
+                      {!isMentorTab && <th className="px-4 py-3">Avg Sec A</th>}
                       <th className="px-4 py-3">Status</th>
                       <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {students.map((st) => (
+                    {logins.map((st) => (
                       <tr
                         key={st.id}
                         className="border-b border-border/60 last:border-0"
@@ -507,12 +514,12 @@ export function AdminDashboardClient({
                           {st.username}
                         </td>
                         <td className="px-4 py-3">{st.name}</td>
-                        <td className="px-4 py-3">{st.totalAttempts}</td>
-                        <td className="px-4 py-3 font-semibold text-primary">
-                          {st.avgSecAPercent !== null
+                        {!isMentorTab && <td className="px-4 py-3">{st.totalAttempts}</td>}
+                        {!isMentorTab && <td className="px-4 py-3 font-semibold text-primary">
+                          {st.avgSecAPercent != null
                             ? `${st.avgSecAPercent}%`
                             : "—"}
-                        </td>
+                        </td>}
                         <td className="px-4 py-3">
                           <span
                             className={cn(
@@ -541,7 +548,7 @@ export function AdminDashboardClient({
                             <button
                               type="button"
                               onClick={() =>
-                                void toggleStudentActive(st.id, st.active)
+                                void toggleLoginActive(st.id, st.active)
                               }
                               className="rounded border border-border px-2 py-1 text-xs hover:bg-theme-muted cursor-pointer"
                             >
@@ -571,13 +578,13 @@ export function AdminDashboardClient({
                         </td>
                       </tr>
                     ))}
-                    {students.length === 0 && (
+                    {logins.length === 0 && (
                       <tr>
                         <td
-                          colSpan={6}
+                        colSpan={isMentorTab ? 4 : 6}
                           className="px-4 py-8 text-center text-sm text-muted-foreground"
                         >
-                          No students yet. Create one using the form.
+                          No {isMentorTab ? "mentors" : "students"} yet. Create one using the form.
                         </td>
                       </tr>
                     )}
@@ -590,92 +597,36 @@ export function AdminDashboardClient({
 
         {/* TAB 2: ATTEMPTS */}
         {!loading && tab === "attempts" && (
-          <div className="overflow-hidden rounded-2xl border border-border bg-surface">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="border-b border-border bg-theme-muted text-xs font-semibold text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-3">Student</th>
-                    <th className="px-4 py-3">Chapter</th>
-                    <th className="px-4 py-3">Section</th>
-                    <th className="px-4 py-3">Case / Question</th>
-                    <th className="px-4 py-3">Score</th>
-                    <th className="px-4 py-3">Try #</th>
-                    <th className="px-4 py-3">Time</th>
-                    <th className="px-4 py-3">Submitted</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {attempts.map((a) => (
-                    <tr
-                      key={a._id}
-                      className="border-b border-border/60 last:border-0"
-                    >
-                      <td className="px-4 py-3">
-                        <p className="font-semibold text-foreground">
-                          {a.studentName}
-                        </p>
-                        <p className="font-mono text-[11px] text-muted-foreground">
-                          {a.username}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3">Ch {a.chapterNumber}</td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={cn(
-                            "rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                            a.sectionType === "A"
-                              ? "bg-primary-10 text-primary"
-                              : "bg-rose-50 text-rose-700"
-                          )}
-                        >
-                          Section {a.sectionType}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 font-medium">{a.caseTitle}</td>
-                      <td className="px-4 py-3 font-semibold">
-                        {a.sectionType === "A"
-                          ? `${a.score} / ${a.maxScore}`
-                          : `Written (${a.maxScore}m)`}
-                      </td>
-                      <td className="px-4 py-3">#{a.attemptNumber}</td>
-                      <td className="px-4 py-3 font-mono text-xs">
-                        {Math.floor(a.secondsTaken / 60)}m{" "}
-                        {a.secondsTaken % 60}s
-                      </td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground">
-                        {new Date(a.submittedAt).toLocaleString()}
-                      </td>
-                    </tr>
-                  ))}
-                  {attempts.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan={8}
-                        className="px-4 py-8 text-center text-sm text-muted-foreground"
-                      >
-                        No student attempts recorded yet.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <StudentProgress attempts={attempts} />
         )}
 
         {/* TAB 3: CHAPTERS & PAPERS */}
         {!loading && tab === "curriculum" && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="space-y-3 rounded-2xl border border-border bg-surface p-6 lg:col-span-7">
-              <h2 className="text-base font-bold text-foreground">
-                AA March 2027 Chapters (Lock / Unlock)
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-base font-bold text-foreground">AA March 2027 Chapters</h2>
+                <button type="button" onClick={() => setEditingChapter("new")}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white">
+                  <Plus size={16} /> Add chapter
+                </button>
+              </div>
+              {editingChapter && (
+                <ChapterEditor
+                  chapter={editingChapter === "new" ? undefined : editingChapter}
+                  onClose={() => setEditingChapter(null)}
+                  onSave={async () => {
+                    setErrorMsg("");
+                    setStatusMsg("Chapter saved.");
+                    await loadAll();
+                  }}
+                />
+              )}
               <div className="divide-y divide-border">
                 {chapters.map((ch) => (
                   <div
                     key={ch._id}
-                    className="flex items-center justify-between gap-4 py-3"
+                    className="flex flex-wrap items-center justify-between gap-3 py-4"
                   >
                     <div>
                       <p className="text-sm font-semibold text-foreground">
@@ -684,29 +635,40 @@ export function AdminDashboardClient({
                       <p className="text-xs text-muted-foreground">
                         {ch.syllabusCode}
                       </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {[ch.hasNotes && "Notes", ch.hasSectionA && "Section A", ch.hasSectionB && "Section B"]
+                          .filter(Boolean).join(" · ") || "No materials yet"}
+                      </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void toggleChapterLock(ch._id, ch.isUnlocked)
-                      }
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer",
-                        ch.isUnlocked
-                          ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                      )}
-                    >
-                      {ch.isUnlocked ? (
-                        <>
-                          <Unlock className="h-3.5 w-3.5" /> Unlocked
-                        </>
-                      ) : (
-                        <>
-                          <Lock className="h-3.5 w-3.5" /> Locked
-                        </>
-                      )}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button type="button" onClick={() => setEditingChapter(ch)}
+                        className="cursor-pointer rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-primary hover:bg-theme-muted">
+                        Manage content
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={(ch.isUnlocked ? "Lock" : "Unlock") + " chapter " + ch.number}
+                        onClick={() =>
+                          void toggleChapterLock(ch._id, ch.isUnlocked)
+                        }
+                        className={cn(
+                          "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer",
+                          ch.isUnlocked
+                            ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                        )}
+                      >
+                        {ch.isUnlocked ? (
+                          <>
+                            <Unlock className="h-3.5 w-3.5" /> Unlocked
+                          </>
+                        ) : (
+                          <>
+                            <Lock className="h-3.5 w-3.5" /> Locked
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getCurrentSessionUser } from "@/lib/auth";
 import { ArrowLeft, ArrowRight, Lock } from "lucide-react";
 import { getCollections } from "@/lib/db";
 import { PortalBreadcrumbs } from "@/components/portal/PortalHeader";
@@ -20,9 +22,11 @@ const ARROW_COLORS: Record<ChapterDoc["accentColor"], string> = {
 };
 
 export default async function TutorChaptersPage() {
+  const user = await getCurrentSessionUser();
+  if (!user || user.role === "MENTOR") notFound();
   const { chapters } = await getCollections();
   const list = await chapters
-    .find({ paperCode: "AA-M27" })
+    .find({ paperCode: "AA-M27" }, { projection: { notesPdf: 0, bank: 0 } })
     .sort({ number: 1 })
     .toArray();
 

@@ -39,7 +39,8 @@ export default function LoginPage() {
       }
 
       // Start a fresh request with the session cookie set by the login API.
-      window.location.replace(data.user?.role === "ADMIN" ? "/admin" : "/portal");
+      const role = data.user?.role;
+      window.location.replace(role === "ADMIN" ? "/admin" : role === "MENTOR" ? "/mentor" : "/portal");
     } catch {
       setError("Network error. Please try again.");
       setLoading(false);
@@ -69,14 +70,13 @@ export default function LoginPage() {
                 AuditEd by SHB
               </h1>
               <p className="font-mono text-[11px] font-medium text-primary">
-                STUDENT &amp; TUTOR PORTAL
+                STUDENT &amp; MENTOR PORTAL
               </p>
             </div>
           </div>
 
           <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-            Sign in with the Student ID and password shared by your tutor to
-            access AA March 2027 notes and timed CBE practice.
+            Sign in with your username and password to access AA March 2027.
           </p>
 
           {error && (

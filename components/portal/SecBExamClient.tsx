@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Clock, Send } from "lucide-react";
+import { MarkingGuide, WrittenScenario } from "./WrittenQuestion";
 import { Button } from "@/components/ui/Button";
 import type { SecBPartModelPoint } from "@/types/lms";
 
@@ -173,10 +174,7 @@ export function SecBExamClient(props: SecBClientProps) {
           <p className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-rose-600">
             Scenario
           </p>
-          <div
-            className="space-y-3 text-sm leading-relaxed text-foreground/90 [&_p]:mb-3"
-            dangerouslySetInnerHTML={{ __html: props.scenarioHtml }}
-          />
+          <WrittenScenario scenario={props.scenarioHtml} />
         </aside>
 
         {/* Written Response Right */}
@@ -270,25 +268,8 @@ export function SecBExamClient(props: SecBClientProps) {
                     <p className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                       Model Answer &amp; Marking Guide
                     </p>
-                    <div className="mt-3 space-y-3">
-                      {modelPart.model.map((pt, mIdx) => (
-                        <div
-                          key={mIdx}
-                          className="rounded-lg border border-border/70 bg-surface p-3.5 text-xs sm:text-sm"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-bold text-foreground">
-                              {pt.h}
-                            </span>
-                            <span className="rounded bg-primary-10 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
-                              {pt.m} {pt.m === 1 ? "mark" : "marks"}
-                            </span>
-                          </div>
-                          <p className="mt-1.5 leading-relaxed text-muted-foreground">
-                            {pt.t}
-                          </p>
-                        </div>
-                      ))}
+                    <div className="mt-3">
+                      <MarkingGuide points={modelPart.model} />
                     </div>
                   </div>
                 )}

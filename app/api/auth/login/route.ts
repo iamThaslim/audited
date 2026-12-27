@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Invalid student ID or password" },
+        { error: "Invalid username or password" },
         { status: 401 }
       );
     }
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     const valid = await verifyPassword(password, user.passwordHash);
     if (!valid) {
       return NextResponse.json(
-        { error: "Invalid student ID or password" },
+        { error: "Invalid username or password" },
         { status: 401 }
       );
     }

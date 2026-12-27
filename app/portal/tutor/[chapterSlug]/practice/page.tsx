@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, FileCheck2, ListChecks } from "lucide-react";
-import { getCollections } from "@/lib/db";
+import { getPortalChapter, getPractice } from "@/lib/portal-chapters";
 import { PortalBreadcrumbs } from "@/components/portal/PortalHeader";
 
 export default async function PracticeMenuPage({
@@ -10,21 +10,16 @@ export default async function PracticeMenuPage({
   params: Promise<{ chapterSlug: string }>;
 }) {
   const { chapterSlug } = await params;
-  const { chapters, secACases, secBQuestions } = await getCollections();
+  const chapter = await getPortalChapter(chapterSlug);
+  if (!chapter) notFound();
 
-  const chapter = await chapters.findOne({
-    paperCode: "AA-M27",
-    slug: chapterSlug,
-  });
-
-  if (!chapter || !chapter.isUnlocked) {
-    notFound();
-  }
-
-  const [secACount, secBCount] = await Promise.all([
-    secACases.countDocuments({ paperCode: "AA-M27", chapterSlug }),
-    secBQuestions.countDocuments({ paperCode: "AA-M27", chapterSlug }),
-  ]);
+  const { cases, questions } = await getPractice(chapter);
+  const secACount = cases.length;
+  const secBCount = questions.length;
+  if (!secACount && !secBCount) notFound();
+  const marks = questions.map(item => item.totalMarks);
+  const minMarks = Math.min(...marks);
+  const maxMarks = Math.max(...marks);
 
   return (
     <div>
@@ -60,30 +55,30 @@ export default async function PracticeMenuPage({
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <Link
-          href={`/portal/tutor/${chapter.slug}/section-a`}
-          className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-7 shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
-        >
-          <div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-10 text-primary">
-              <ListChecks className="h-6 w-6" />
+        {secACount > 0 && (
+          <Link
+            href={`/portal/tutor/${chapter.slug}/section-a`}
+            className="group flex flex-col justify-between rounded-2xl border border-border bg-surface p-7 shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+          >
+            <div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-10 text-primary">
+                <ListChecks className="h-6 w-6" />
+              </div>
+              <h2 className="mt-5 text-xl font-bold tracking-tight text-foreground">
+                Section A
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {secACount} timed {secACount === 1 ? "case" : "cases"} from the
+                Exam Kit and past exams, each with five 2-mark objective test
+                questions (10 minutes per case).
+              </p>
             </div>
-            <h2 className="mt-5 text-xl font-bold tracking-tight text-foreground">
-              Section A
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {secACount} timed {secACount === 1 ? "case" : "cases"} from the
-              Exam Kit and past exams, each with five 2-mark objective test
-              questions (10 minutes per case).
-            </p>
-          </div>
-          <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
-            <span>Open</span>
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </span>
-        </Link>
-
-        {/* Rule: Hide Section B when a chapter has no Section B question (e.g. Chapter 2) */}
+            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+              <span>Open</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </Link>
+        )}
         {secBCount > 0 && (
           <Link
             href={`/portal/tutor/${chapter.slug}/section-b`}
@@ -97,8 +92,9 @@ export default async function PracticeMenuPage({
                 Section B
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {secBCount} written {secBCount === 1 ? "question" : "questions"}
-                , 10 marks each, with model answers and marking guides.
+                {secBCount} written {secBCount === 1 ? "question" : "questions"},{" "}
+                {minMarks === maxMarks ? minMarks : `${minMarks}–${maxMarks}`} marks each,
+                with model answers and marking guides.
               </p>
             </div>
             <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-rose-600">

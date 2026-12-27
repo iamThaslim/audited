@@ -28,7 +28,7 @@ export function PortalHeader({
     <header className="sticky top-0 z-40 w-full border-b border-border bg-surface/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
-          <Link href="/portal" className="flex items-baseline gap-1.5">
+          <Link href={role === "MENTOR" ? "/mentor" : "/portal"} className="flex items-baseline gap-1.5">
             <span className="text-lg font-bold tracking-tight text-foreground">
               Audit<span className="text-primary">Ed</span>
             </span>

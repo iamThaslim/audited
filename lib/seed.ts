@@ -2,36 +2,13 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ensureIndexes, getCollections } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
-import type {
-  ChapterDoc,
-  SecACaseDoc,
-  SecAQuestion,
-  SecBPart,
-  SecBQuestionDoc,
-  ScenarioBlock,
-} from "@/types/lms";
-
-interface RawSecACase {
-  id: string;
-  name: string;
-  firm?: string;
-  session?: string;
-  topic?: string;
-  sc: ScenarioBlock[];
-  qs: SecAQuestion[];
-}
-
-interface RawSecBItem {
-  id: string;
-  title: string;
-  scenario: string;
-  parts: SecBPart[];
-}
+import type { ChapterDoc } from "@/types/lms";
+import { sectionACase, sectionBQuestion, type ChapterBank } from "@/lib/question-bank";
 
 interface RawQuestionBank {
-  meta?: Record<string, { client?: string; firm?: string; topic?: string }>;
-  secA: Record<string, RawSecACase[]>;
-  B: Record<string, RawSecBItem[]>;
+  meta?: Record<string, { firm?: string; topic?: string }>;
+  secA: Record<string, ChapterBank["secA"]>;
+  B: Record<string, ChapterBank["B"]>;
 }
 
 const DEFAULT_PAPER_CODE = "AA-M27";
@@ -184,14 +161,14 @@ export async function seedDatabase() {
     await chapters.updateOne(
       { paperCode: ch.paperCode, number: ch.number },
       {
-        $unset: { pdfUrl: "" },
-        $set: {
-          ...ch,
-          hasSectionA,
-          hasSectionB,
-        },
+        $setOnInsert: { ...ch, hasSectionA, hasSectionB },
       },
       { upsert: true }
+    );
+    // Only bundled chapters take their section availability from the seed file.
+    await chapters.updateOne(
+      { paperCode: ch.paperCode, number: ch.number, bank: { $exists: false } },
+      { $set: { hasSectionA, hasSectionB } }
     );
   }
 
@@ -200,21 +177,7 @@ export async function seedDatabase() {
   for (const [chapterSlug, list] of Object.entries(bank.secA)) {
     for (let i = 0; i < list.length; i++) {
       const item = list[i];
-      const doc: Omit<SecACaseDoc, "_id"> = {
-        paperCode: DEFAULT_PAPER_CODE,
-        chapterSlug,
-        sectionType: "A",
-        caseId: item.id,
-        order: i + 1,
-        name: item.name,
-        firm: item.firm || "",
-        session: item.session || "ACCA Practice",
-        topic: item.topic || "",
-        durationSec: 600,
-        sc: item.sc,
-        qs: item.qs,
-      };
-
+      const doc = sectionACase(item, chapterSlug, i + 1);
       await secACases.updateOne(
         { paperCode: DEFAULT_PAPER_CODE, chapterSlug, caseId: item.id },
         { $set: doc },
@@ -229,23 +192,7 @@ export async function seedDatabase() {
   for (const [chapterSlug, list] of Object.entries(bank.B)) {
     for (let i = 0; i < list.length; i++) {
       const item = list[i];
-      const meta = bank.meta?.[item.id];
-      const totalMarks = item.parts.reduce((acc, part) => acc + part.marks, 0);
-
-      const doc: Omit<SecBQuestionDoc, "_id"> = {
-        paperCode: DEFAULT_PAPER_CODE,
-        chapterSlug,
-        sectionType: "B",
-        caseId: item.id,
-        order: i + 1,
-        title: item.title,
-        firm: meta?.firm || "",
-        topic: meta?.topic || "",
-        totalMarks,
-        scenario: item.scenario,
-        parts: item.parts,
-      };
-
+      const doc = sectionBQuestion({ ...bank.meta?.[item.id], ...item }, chapterSlug, i + 1);
       await secBQuestions.updateOne(
         { paperCode: DEFAULT_PAPER_CODE, chapterSlug, caseId: item.id },
         { $set: doc },

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getCollections } from "@/lib/db";
+import { getPortalChapter, getPractice } from "@/lib/portal-chapters";
 import { SecBExamClient } from "@/components/portal/SecBExamClient";
 
 export default async function SectionBQuestionPage({
@@ -8,21 +8,11 @@ export default async function SectionBQuestionPage({
   params: Promise<{ chapterSlug: string; caseId: string }>;
 }) {
   const { chapterSlug, caseId } = await params;
-  const { chapters, secBQuestions } = await getCollections();
+  const chapter = await getPortalChapter(chapterSlug);
+  if (!chapter) notFound();
 
-  const chapter = await chapters.findOne({
-    paperCode: "AA-M27",
-    slug: chapterSlug,
-  });
-  if (!chapter || !chapter.isUnlocked) {
-    notFound();
-  }
-
-  const qDoc = await secBQuestions.findOne({
-    paperCode: "AA-M27",
-    chapterSlug,
-    caseId,
-  });
+  const { questions } = await getPractice(chapter);
+  const qDoc = questions.find(item => item.caseId === caseId);
   if (!qDoc) {
     notFound();
   }

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getCollections } from "@/lib/db";
+import { getPortalChapter, getPractice } from "@/lib/portal-chapters";
 import {
   SecAExamClient,
   type ClientSecAQuestion,
@@ -11,21 +11,11 @@ export default async function SectionACasePage({
   params: Promise<{ chapterSlug: string; caseId: string }>;
 }) {
   const { chapterSlug, caseId } = await params;
-  const { chapters, secACases } = await getCollections();
+  const chapter = await getPortalChapter(chapterSlug);
+  if (!chapter) notFound();
 
-  const chapter = await chapters.findOne({
-    paperCode: "AA-M27",
-    slug: chapterSlug,
-  });
-  if (!chapter || !chapter.isUnlocked) {
-    notFound();
-  }
-
-  const caseDoc = await secACases.findOne({
-    paperCode: "AA-M27",
-    chapterSlug,
-    caseId,
-  });
+  const { cases } = await getPractice(chapter);
+  const caseDoc = cases.find(item => item.caseId === caseId);
   if (!caseDoc) {
     notFound();
   }

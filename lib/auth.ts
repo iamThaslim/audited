@@ -55,7 +55,7 @@ export async function verifySessionToken(
       typeof payload.sub !== "string" ||
       typeof payload.username !== "string" ||
       typeof payload.name !== "string" ||
-      (payload.role !== "ADMIN" && payload.role !== "STUDENT")
+      (payload.role !== "ADMIN" && payload.role !== "STUDENT" && payload.role !== "MENTOR")
     ) {
       return null;
     }

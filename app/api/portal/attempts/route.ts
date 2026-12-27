@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentSessionUser } from "@/lib/auth";
 import { getCollections } from "@/lib/db";
+import { getPractice } from "@/lib/portal-chapters";
 import type { SecAQuestion } from "@/types/lms";
 
 const secASubmitSchema = z.object({
@@ -69,6 +70,7 @@ export async function GET(request: Request) {
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (user.role === "MENTOR") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const { searchParams } = new URL(request.url);
   const caseId = searchParams.get("caseId");
@@ -78,7 +80,7 @@ export async function GET(request: Request) {
   if (caseId) query.caseId = caseId;
 
   const list = await attempts
-    .find(query)
+    .find(query, { projection: { secBQuestion: 0 } })
     .sort({ submittedAt: -1 })
     .limit(50)
     .toArray();
@@ -96,6 +98,7 @@ export async function POST(request: Request) {
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (user.role === "MENTOR") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   try {
     const body = await request.json();
@@ -107,15 +110,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const { secACases, secBQuestions, attempts } = await getCollections();
+    const { chapters, attempts } = await getCollections();
     const data = parsed.data;
+    const chapter = await chapters.findOne({
+      paperCode: data.paperCode, slug: data.chapterSlug, number: data.chapterNumber,
+      ...(user.role === "ADMIN" ? {} : { isUnlocked: true }),
+    }, { projection: { notesPdf: 0 } });
+    if (!chapter) return NextResponse.json({ error: "Chapter not available" }, { status: 404 });
+    const { cases, questions } = await getPractice(chapter);
 
     if (data.sectionType === "A") {
-      const caseDoc = await secACases.findOne({
-        paperCode: data.paperCode,
-        chapterSlug: data.chapterSlug,
-        caseId: data.caseId,
-      });
+      const caseDoc = cases.find(item => item.caseId === data.caseId);
 
       if (!caseDoc) {
         return NextResponse.json({ error: "Case not found" }, { status: 404 });
@@ -130,8 +135,9 @@ export async function POST(request: Request) {
       const score = correctCount * 2;
       const maxScore = caseDoc.qs.length * 2;
 
-      const prevCount = await attempts.countDocuments({
+      const prevCount = user.role === "ADMIN" ? 0 : await attempts.countDocuments({
         userId: user.id,
+        chapterSlug: data.chapterSlug,
         caseId: data.caseId,
         sectionType: "A",
       });
@@ -156,10 +162,10 @@ export async function POST(request: Request) {
         submittedAt: new Date(),
       };
 
-      const inserted = await attempts.insertOne(doc);
+      const inserted = user.role === "ADMIN" ? null : await attempts.insertOne(doc);
 
       return NextResponse.json({
-        attemptId: inserted.insertedId.toString(),
+        attemptId: inserted?.insertedId.toString(),
         attemptNumber: doc.attemptNumber,
         score,
         maxScore,
@@ -172,18 +178,15 @@ export async function POST(request: Request) {
     }
 
     // Section B
-    const bDoc = await secBQuestions.findOne({
-      paperCode: data.paperCode,
-      chapterSlug: data.chapterSlug,
-      caseId: data.caseId,
-    });
+    const bDoc = questions.find(item => item.caseId === data.caseId);
 
     if (!bDoc) {
       return NextResponse.json({ error: "Question not found" }, { status: 404 });
     }
 
-    const prevCount = await attempts.countDocuments({
+    const prevCount = user.role === "ADMIN" ? 0 : await attempts.countDocuments({
       userId: user.id,
+      chapterSlug: data.chapterSlug,
       caseId: data.caseId,
       sectionType: "B",
     });
@@ -204,13 +207,14 @@ export async function POST(request: Request) {
       timeUp: false,
       secondsTaken: data.secondsTaken,
       secBAnswers: data.secBAnswers,
+      secBQuestion: { scenario: bDoc.scenario, parts: bDoc.parts },
       submittedAt: new Date(),
     };
 
-    const inserted = await attempts.insertOne(doc);
+    const inserted = user.role === "ADMIN" ? null : await attempts.insertOne(doc);
 
     return NextResponse.json({
-      attemptId: inserted.insertedId.toString(),
+      attemptId: inserted?.insertedId.toString(),
       attemptNumber: doc.attemptNumber,
       maxScore: bDoc.totalMarks,
       parts: bDoc.parts.map((p) => ({
