@@ -1,9 +1,10 @@
+import { useLayoutEffect, useRef } from "react";
 import type { ChapterBank } from "@/lib/question-bank";
 import type { SecAQuestion, SecBPart, ScenarioBlock } from "@/types/lms";
 
 const input = "w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm font-normal";
-const add = "cursor-pointer text-sm font-semibold text-primary";
-const remove = "cursor-pointer text-xs font-semibold text-red-700";
+const add = "inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-lg px-3 text-sm font-semibold text-primary hover:bg-primary-10";
+const remove = "inline-flex min-h-9 cursor-pointer items-center rounded-lg px-3 text-xs font-semibold text-red-700 hover:bg-red-50";
 const panel = "space-y-3 rounded-xl border border-border p-4 text-sm";
 const lines = (value: string) => value.split("\n");
 const replace = <T,>(items: T[], index: number, item: T) => items.map((old, i) => i === index ? item : old);
@@ -182,18 +183,42 @@ function WrittenPart({ part, onChange }: { part: SecBPart; onChange: (value: Sec
 }
 
 export function QuestionEditor({ bank, onChange }: { bank: ChapterBank; onChange: (next: ChapterBank) => void }) {
+  const editor = useRef<HTMLDivElement>(null);
+  const pendingEntry = useRef<string | null>(null);
+
+  useLayoutEffect(() => {
+    if (!pendingEntry.current) return;
+    const entry = editor.current?.querySelector<HTMLDetailsElement>(
+      `[data-entry-id="${pendingEntry.current}"]`
+    );
+    pendingEntry.current = null;
+    if (!entry) return;
+    entry.open = true;
+    entry.querySelector("input")?.focus({ preventScroll: true });
+    entry.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [bank]);
+
+  function addEntry(section: "A" | "B") {
+    const id = crypto.randomUUID();
+    pendingEntry.current = id;
+    if (section === "A") {
+      const qs = Array.from({ length: 5 }, () => blankQuestion("mcq"));
+      onChange({ ...bank, secA: [...bank.secA, { id, name: "", sc: [{ p: "" }], qs }] });
+    } else {
+      onChange({ ...bank, B: [...bank.B, { id, title: "", scenario: "", parts: [blankPart()] }] });
+    }
+  }
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h4 className="font-semibold">Section A · {bank.secA.length} cases</h4>
-        <button type="button" className={add} onClick={() => onChange({ ...bank, secA: [...bank.secA, {
-          id: crypto.randomUUID(), name: "", sc: [{ p: "" }], qs: Array.from({ length: 5 }, () => blankQuestion("mcq")),
-        }] })}>Add case</button>
+    <div ref={editor} className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h4 className="font-semibold">Section A · {bank.secA.length} {bank.secA.length === 1 ? "case" : "cases"}</h4>
+        <button type="button" className={add} onClick={() => addEntry("A")}>Add case</button>
       </div>
       {bank.secA.map((item, index) => {
         const update = (values: Partial<typeof item>) => onChange({ ...bank, secA: replace(bank.secA, index, { ...item, ...values }) });
         return (
-          <details key={item.id} className={panel}>
+          <details key={item.id} data-entry-id={item.id} className={panel + " scroll-mt-4"}>
             <summary className="cursor-pointer font-semibold">{index + 1}. {item.name || "New case"}</summary>
             <Field label="Case name" value={item.name} onChange={name => update({ name })} />
             <ScenarioEditor blocks={item.sc} onChange={sc => update({ sc })} />
@@ -209,17 +234,15 @@ export function QuestionEditor({ bank, onChange }: { bank: ChapterBank; onChange
           </details>
         );
       })}
-      <div className="flex items-center justify-between">
-        <h4 className="font-semibold">Section B · {bank.B.length} questions</h4>
-        <button type="button" className={add} onClick={() => onChange({ ...bank, B: [...bank.B, {
-          id: crypto.randomUUID(), title: "", scenario: "", parts: [blankPart()],
-        }] })}>Add question</button>
+      <div className="flex items-center justify-between gap-2">
+        <h4 className="font-semibold">Section B · {bank.B.length} {bank.B.length === 1 ? "question" : "questions"}</h4>
+        <button type="button" className={add} onClick={() => addEntry("B")}>Add question</button>
       </div>
       {bank.B.map((item, index) => {
         const update = (values: Partial<typeof item>) => onChange({ ...bank, B: replace(bank.B, index, { ...item, ...values }) });
         const marks = item.parts.reduce((sum, part) => sum + part.marks, 0);
         return (
-          <details key={item.id} className={panel}>
+          <details key={item.id} data-entry-id={item.id} className={panel + " scroll-mt-4"}>
             <summary className="cursor-pointer font-semibold">{index + 1}. {item.title || "New question"} · {marks} marks</summary>
             <Field label="Title" value={item.title} onChange={title => update({ title })} />
             <Field label="Scenario" rows={5} value={item.scenario} onChange={scenario => update({ scenario })} />
@@ -229,7 +252,7 @@ export function QuestionEditor({ bank, onChange }: { bank: ChapterBank; onChange
               {item.parts.length > 1 && <button type="button" className={remove} onClick={() =>
                 update({ parts: item.parts.filter((_, position) => position !== i) })}>Remove part</button>}
             </details>)}
-            <div className="flex justify-between">
+            <div className="flex items-center justify-between gap-2">
               <button className={add} type="button" onClick={() => update({ parts: [...item.parts, blankPart()] })}>Add part</button>
               <button className={remove} type="button" onClick={() => {
                 if (window.confirm("Remove this question?")) onChange({ ...bank, B: bank.B.filter((_, i) => i !== index) });
