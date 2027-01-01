@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   BookOpen,
+  CalendarCheck,
   CheckCircle2,
   Database,
   KeyRound,
@@ -15,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import { ChapterEditor, type ChapterRow } from "./ChapterEditor";
+import { PlannerEditor } from "./PlannerEditor";
 import { StudentProgress, type AttemptRow } from "./StudentProgress";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -45,10 +47,11 @@ export function AdminDashboardClient({
   adminUsername: string;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"students" | "mentors" | "attempts" | "curriculum">(
+  const [tab, setTab] = useState<"students" | "mentors" | "attempts" | "curriculum" | "planner">(
     "students"
   );
   const [students, setStudents] = useState<LoginRow[]>([]);
+  const [plannerDirty, setPlannerDirty] = useState(false);
   const [mentors, setMentors] = useState<LoginRow[]>([]);
   const isMentorTab = tab === "mentors";
   const logins = isMentorTab ? mentors : students;
@@ -376,6 +379,7 @@ export function AdminDashboardClient({
                 { id: "mentors", label: "Mentor Logins", icon: BookOpen },
                 { id: "attempts", label: "Student Progress", icon: CheckCircle2 },
                 { id: "curriculum", label: "Chapters & Papers", icon: BookOpen },
+                { id: "planner", label: "Study Planner", icon: CalendarCheck },
               ] as const
             ).map((item) => (
               <button
@@ -383,6 +387,8 @@ export function AdminDashboardClient({
                 type="button"
                 onClick={() => {
                   if (item.id === tab) return;
+                  if (tab === "planner" && plannerDirty && !window.confirm("Discard unsaved planner changes?")) return;
+                  setPlannerDirty(false);
                   setTab(item.id);
                   setNewUsername("");
                   setNewName("");
@@ -596,6 +602,8 @@ export function AdminDashboardClient({
         )}
 
         {/* TAB 2: ATTEMPTS */}
+        {!loading && tab === "planner" && <PlannerEditor onDirtyChange={setPlannerDirty} />}
+
         {!loading && tab === "attempts" && (
           <StudentProgress attempts={attempts} />
         )}

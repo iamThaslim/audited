@@ -153,6 +153,7 @@ export interface AttemptDoc {
   secondsTaken: number;
   // For Section A: user answers per question index
   secAAnswers?: unknown[];
+  secAQuestions?: SecAQuestion[];
   secAResults?: { q: number; correct: boolean }[];
   // For Section B: user written answers per part index
   secBAnswers?: WrittenReview["answers"];

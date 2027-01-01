@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const id = new URL(request.url).searchParams.get("id");
     if (id === null) {
       const list = await attempts
-        .find({}, { projection: { secAAnswers: 0, secAResults: 0, secBAnswers: 0, secBQuestion: 0 } })
+        .find({}, { projection: { secAAnswers: 0, secAQuestions: 0, secAResults: 0, secBAnswers: 0, secBQuestion: 0 } })
         .sort({ submittedAt: -1 })
         .limit(100)
         .toArray();

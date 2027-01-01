@@ -12,6 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { ExamFeedback } from "./ExamFeedback";
 import { cn } from "@/lib/utils";
 import type { ScenarioBlock } from "@/types/lms";
 
@@ -40,6 +41,8 @@ interface GradedSolution {
 }
 
 interface LockResponse {
+  attemptId?: string;
+  aiAvailable?: boolean;
   attemptNumber: number;
   score: number;
   maxScore: number;
@@ -341,6 +344,10 @@ export function SecAExamClient(props: SecAClientProps) {
             Back to all cases →
           </Link>
         </div>
+      )}
+
+      {result?.aiAvailable && result.attemptId && result.score < result.maxScore && (
+        <ExamFeedback attemptId={result.attemptId} key={result.attemptId} />
       )}
 
       {/* Split Exam Layout: Scenario Left, 5 Questions Right */}

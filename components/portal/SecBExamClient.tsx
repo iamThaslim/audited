@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Clock, Send } from "lucide-react";
 import { MarkingGuide, WrittenScenario } from "./WrittenQuestion";
+import { ExamFeedback } from "./ExamFeedback";
 import { Button } from "@/components/ui/Button";
 import type { SecBPartModelPoint } from "@/types/lms";
 
@@ -28,6 +29,8 @@ export interface SecBClientProps {
 }
 
 interface SecBSubmitResponse {
+  attemptId?: string;
+  aiAvailable?: boolean;
   attemptNumber: number;
   maxScore: number;
   parts: { req: string; marks: number; model: SecBPartModelPoint[] }[];
@@ -271,6 +274,9 @@ export function SecBExamClient(props: SecBClientProps) {
                     <div className="mt-3">
                       <MarkingGuide points={modelPart.model} />
                     </div>
+                    {submitted?.aiAvailable && submitted.attemptId && (
+                      <ExamFeedback attemptId={submitted.attemptId} part={pIdx} points={modelPart.model} marks={modelPart.marks} />
+                    )}
                   </div>
                 )}
               </div>

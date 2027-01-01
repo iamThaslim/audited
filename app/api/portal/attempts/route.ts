@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getCurrentSessionUser } from "@/lib/auth";
 import { getCollections } from "@/lib/db";
 import { getPractice } from "@/lib/portal-chapters";
+import { aiConfigured } from "@/lib/study/ai";
 import type { SecAQuestion } from "@/types/lms";
 
 const secASubmitSchema = z.object({
@@ -80,7 +81,7 @@ export async function GET(request: Request) {
   if (caseId) query.caseId = caseId;
 
   const list = await attempts
-    .find(query, { projection: { secBQuestion: 0 } })
+    .find(query, { projection: { secBQuestion: 0, secAQuestions: 0 } })
     .sort({ submittedAt: -1 })
     .limit(50)
     .toArray();
@@ -158,6 +159,7 @@ export async function POST(request: Request) {
         timeUp: data.timeUp,
         secondsTaken: data.secondsTaken,
         secAAnswers: data.answers,
+        secAQuestions: caseDoc.qs,
         secAResults,
         submittedAt: new Date(),
       };
@@ -166,6 +168,7 @@ export async function POST(request: Request) {
 
       return NextResponse.json({
         attemptId: inserted?.insertedId.toString(),
+        aiAvailable: Boolean(inserted) && aiConfigured(),
         attemptNumber: doc.attemptNumber,
         score,
         maxScore,
@@ -215,6 +218,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       attemptId: inserted?.insertedId.toString(),
+      aiAvailable: Boolean(inserted) && aiConfigured(),
       attemptNumber: doc.attemptNumber,
       maxScore: bDoc.totalMarks,
       parts: bDoc.parts.map((p) => ({
