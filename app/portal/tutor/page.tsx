@@ -30,7 +30,14 @@ export default async function TutorChaptersPage() {
     .sort({ number: 1 })
     .toArray();
 
-  const unlocked = list.filter((c) => c.isUnlocked);
+  const groups = new Map<string, ChapterDoc[]>();
+  for (const chapter of list) {
+    if (!chapter.isUnlocked) continue;
+    const heading = chapter.partTitle === "Chapters to follow" ? "Further chapters" : chapter.partTitle;
+    const group = groups.get(heading) ?? [];
+    group.push(chapter);
+    groups.set(heading, group);
+  }
   const locked = list.filter((c) => !c.isUnlocked);
 
   return (
@@ -62,45 +69,47 @@ export default async function TutorChaptersPage() {
       </div>
 
       {/* Unlocked Chapters */}
-      <section className="space-y-4">
-        <h2 className="border-b border-border pb-2 text-sm font-bold text-foreground">
-          A. Audit framework &amp; regulations
-        </h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {unlocked.map((ch) => (
-            <Link
-              key={ch.slug}
-              href={`/portal/tutor/${ch.slug}`}
-              className="group flex items-center justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
-            >
-              <div className="flex items-center gap-4">
-                <span
-                  className={cn(
-                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-base font-bold",
-                    BADGE_COLORS[ch.accentColor]
-                  )}
-                >
-                  {ch.number}
-                </span>
-                <div>
-                  <h3 className="text-sm font-semibold leading-snug text-foreground">
-                    {ch.title}
-                  </h3>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {ch.syllabusCode}
-                  </p>
+      {Array.from(groups, ([heading, unlocked]) => (
+        <section key={heading} className="mb-8 space-y-4">
+          <h2 className="border-b border-border pb-2 text-sm font-bold text-foreground">
+            {heading}
+          </h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {unlocked.map((ch) => (
+              <Link
+                key={ch.slug}
+                href={`/portal/tutor/${ch.slug}`}
+                className="group flex items-center justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+              >
+                <div className="flex items-center gap-4">
+                  <span
+                    className={cn(
+                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-base font-bold",
+                      BADGE_COLORS[ch.accentColor]
+                    )}
+                  >
+                    {ch.number}
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-semibold leading-snug text-foreground">
+                      {ch.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {ch.syllabusCode}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <ArrowRight
-                className={cn(
-                  "h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1",
-                  ARROW_COLORS[ch.accentColor]
-                )}
-              />
-            </Link>
-          ))}
-        </div>
-      </section>
+                <ArrowRight
+                  className={cn(
+                    "h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1",
+                    ARROW_COLORS[ch.accentColor]
+                  )}
+                />
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
 
       {/* Locked / Coming Soon Chapters */}
       {locked.length > 0 && (

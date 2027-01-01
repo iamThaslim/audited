@@ -1,10 +1,15 @@
 import type { SecBPartModelPoint } from "@/types/lms";
 
 export function WrittenScenario({ scenario }: { scenario: string }) {
+  const blocks = scenario.split(/(<h4>[^<]*<\/h4>)/gi);
   return (
     <div className="whitespace-pre-line text-sm leading-relaxed text-foreground/90">
-      {scenario.replace(/<p>/gi, "").replace(/<\/p>/gi, "\n\n")
-        .replace(/<br\s*\/?>/gi, "\n").replace(/&amp;/g, "&").trim()}
+      {blocks.map((block, index) => {
+        const text = block.replace(/&amp;/g, "&");
+        if (index % 2) return <h4 key={index} className="my-3 font-bold">{text.slice(4, -5)}</h4>;
+        return text.replace(/<p>/gi, "").replace(/<\/p>/gi, "\n\n")
+          .replace(/<br\s*\/?>/gi, "\n").trim();
+      })}
     </div>
   );
 }

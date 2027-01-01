@@ -33,6 +33,7 @@ export function ChapterEditor({ chapter, onClose, onSave }: {
   const [number, setNumber] = useState(chapter?.number ?? 0);
   const [dirty, setDirty] = useState(false);
   const [bankChanged, setBankChanged] = useState(false);
+  const [importedFile, setImportedFile] = useState("");
   const [importing, setImporting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -73,13 +74,16 @@ export function ChapterEditor({ chapter, onClose, onSave }: {
     setImporting(true);
     try {
       if (file.size > 2 * 1024 * 1024) throw new Error("Choose a JSON file up to 2 MB.");
-      const data = JSON.parse(await file.text());
+      const data = JSON.parse((await file.text()).replace(/^\uFEFF/, ""));
       const next = importBank(data, slug, bank);
       if ((bank.secA.length || bank.B.length) &&
           !window.confirm("Replace the sections included in this file? You can review them before saving.")) return;
       changeBank(next);
+      setImportedFile(file.name);
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Could not read the question bank.");
+      setError(error instanceof SyntaxError
+        ? "Choose the original question bank JSON file. The practice PDF and slides are separate materials."
+        : error instanceof Error ? error.message : "Could not read the question bank.");
     } finally {
       setImporting(false);
     }
@@ -169,8 +173,13 @@ export function ChapterEditor({ chapter, onClose, onSave }: {
                     }} />
                 </label>
                 <p className="text-xs text-muted-foreground">
-                  {number ? "Imports the sections for " + slug + " from the client’s question bank. Review the questions below before saving." : "Enter a chapter number to import its questions."}
+                  {number ? `Choose the question_bank_chapter${number}.json file (up to 2 MB). It fills in the cases, questions and answers below. Select Save chapter to finish.` : "Enter a chapter number to import its questions."}
                 </p>
+                {importedFile && (
+                  <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 break-words">
+                    Loaded {importedFile}. Section A has {bank.secA.length} {bank.secA.length === 1 ? "case" : "cases"} and Section B has {bank.B.length} {bank.B.length === 1 ? "question" : "questions"}. Save chapter to apply these changes.
+                  </p>
+                )}
                 <QuestionEditor bank={bank} onChange={changeBank} />
               </> : !error && <p role="status">Loading questions…</p>}
             </section>

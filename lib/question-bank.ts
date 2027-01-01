@@ -37,8 +37,8 @@ const caseSchema = z.object({
 });
 const writtenSchema = z.object({
   ...identity, title: text,
-  scenario: text.refine(value => !value.replace(/<\/?p>|<br\s*\/?>/gi, "").includes("<"),
-    "Use plain text or paragraph and line break tags for the scenario."),
+  scenario: text.refine(value => !value.replace(/<\/?(?:p|h4)>|<br\s*\/?>/gi, "").includes("<"),
+    "Use plain text, paragraphs, headings (h4) or line breaks for the scenario."),
   parts: z.array(z.object({
     req: text, note: z.string().nullable().transform(value => value ?? undefined).optional(), marks: z.number().int().positive(),
     tpl: z.object({ cols: labels, rows: z.number().int().min(1).max(100) }).nullable(),
